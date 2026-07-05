@@ -1,0 +1,3047 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>UZUNITED</title>
+    <style>
+        /* ---------- RESET ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 16px 16px 90px 16px;
+            background-image: radial-gradient(circle at 70% 30%, #ffffff, #e8e8ed 90%);
+            background-attachment: fixed;
+        }
+        #root {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+        }
+        /* ---------- SPLASH ---------- */
+        .splash-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffffff;
+            z-index: 999;
+            transition: opacity 0.9s ease, visibility 0.9s ease;
+        }
+        .splash-overlay.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .splash-content {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .splash-content .title-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .splash-content h1 {
+            font-size: 4.8rem;
+            font-weight: 200;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+            min-height: 1.2em;
+            line-height: 1.2;
+        }
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 4.8rem;
+            background: #a78bfa;
+            margin-left: 4px;
+            vertical-align: text-bottom;
+            animation: blink 0.9s step-end infinite;
+        }
+        @keyframes blink {
+            0%,
+            100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .splash-content p {
+            font-size: 0.95rem;
+            font-weight: 300;
+            color: rgba(0, 0, 0, 0.4);
+            letter-spacing: 0.04em;
+            margin-top: 12px;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+        /* ---------- TUGMALAR ---------- */
+        .choice-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            width: 100%;
+        }
+        .choice-container.show { opacity: 1; }
+        .choice-title {
+            color: rgba(0, 0, 0, 0.3);
+            font-size: 0.8rem;
+            letter-spacing: 0.15em;
+            font-weight: 300;
+            text-transform: uppercase;
+        }
+        .choice-buttons {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .choice-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 2px solid rgba(167, 139, 250, 0.3);
+            border-radius: 28px;
+            padding: 18px 22px;
+            min-width: 120px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            color: #1a1a1e;
+            text-decoration: none;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+        }
+        .choice-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(167, 139, 250, 0.6);
+            transform: scale(1.03);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+        }
+        .choice-btn:active { transform: scale(0.96); }
+        .choice-btn span {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: rgba(0, 0, 0, 0.6);
+            letter-spacing: 0.03em;
+        }
+        /* ---------- ASOSIY KONTENT ---------- */
+        .page {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            padding: 12px 0 80px 0;
+            width: 100%;
+            min-height: 80vh;
+        }
+        .page.active { display: flex; }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 34px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+        }
+        .page-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #1a1a1e;
+        }
+        .page-back {
+            background: rgba(0, 0, 0, 0.05);
+            border: none;
+            border-radius: 40px;
+            padding: 6px 14px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            color: rgba(0, 0, 0, 0.5);
+            transition: 0.2s;
+        }
+        .page-back:hover { background: rgba(0, 0, 0, 0.1); }
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 12px 0 80px 0;
+            opacity: 0;
+            animation: fadeInMain 0.8s ease forwards;
+            animation-delay: 0.3s;
+        }
+        .main-content.hidden { display: none; }
+        @keyframes fadeInMain { to { opacity: 1; } }
+        /* ---------- HEADER ---------- */
+        .header {
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 34px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+        }
+        .logo-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .logo-wrapper svg {
+            display: block;
+            width: 30px;
+            height: 30px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .header-actions .icon-btn {
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 40px;
+            padding: 5px 8px;
+            color: rgba(0, 0, 0, 0.6);
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .header-actions .icon-btn:hover { background: rgba(0, 0, 0, 0.06); }
+        .badge {
+            font-size: 0.6rem;
+            background: rgba(251, 191, 36, 0.3);
+            padding: 0 5px;
+            border-radius: 20px;
+            color: #b45309;
+        }
+        /* ---------- QIDIRUV ---------- */
+        .search-bar {
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 40px;
+            color: rgba(0, 0, 0, 0.8);
+            font-size: 0.9rem;
+            outline: none;
+            width: 100%;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+        .search-bar::placeholder {
+            color: rgba(0, 0, 0, 0.25);
+            font-weight: 300;
+        }
+        .search-bar:focus {
+            border-color: rgba(167, 139, 250, 0.3);
+            background: rgba(255, 255, 255, 0.8);
+        }
+        /* ---------- BANNER ---------- */
+        .banner {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 2px solid rgba(167, 139, 250, 0.2);
+            border-radius: 24px;
+            padding: 20px 16px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .banner:hover {
+            border-color: rgba(167, 139, 250, 0.4);
+            background: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+        }
+        .banner .title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .banner .sub {
+            font-size: 0.8rem;
+            color: rgba(0, 0, 0, 0.4);
+            margin-top: 4px;
+            font-weight: 300;
+        }
+        .banner .tag {
+            display: inline-block;
+            margin-top: 8px;
+            background: rgba(167, 139, 250, 0.1);
+            border: 1px solid rgba(167, 139, 250, 0.2);
+            border-radius: 40px;
+            padding: 2px 14px;
+            font-size: 0.65rem;
+            color: #7c3aed;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        /* ---------- IKONKALAR ---------- */
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .icon-item {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border-radius: 20px;
+            padding: 10px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 4px;
+            transition: all 0.25s ease;
+            cursor: default;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            border: 2px solid transparent;
+        }
+        .icon-item:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        }
+        .icon-item:nth-child(1) { border-color: rgba(124, 58, 237, 0.3); }
+        .icon-item:nth-child(1):hover { border-color: rgba(124, 58, 237, 0.6); }
+        .icon-item:nth-child(2) { border-color: rgba(37, 99, 235, 0.3); }
+        .icon-item:nth-child(2):hover { border-color: rgba(37, 99, 235, 0.6); }
+        .icon-item:nth-child(3) { border-color: rgba(217, 119, 6, 0.3); }
+        .icon-item:nth-child(3):hover { border-color: rgba(217, 119, 6, 0.6); }
+        .icon-item:nth-child(4) { border-color: rgba(5, 150, 105, 0.3); }
+        .icon-item:nth-child(4):hover { border-color: rgba(5, 150, 105, 0.6); }
+        .icon-item .label {
+            font-size: 0.55rem;
+            font-weight: 300;
+            color: rgba(0, 0, 0, 0.4);
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+        .icon-item .value {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1a1a1e;
+        }
+        .icon-item:nth-child(1) .value { color: #7c3aed; }
+        .icon-item:nth-child(2) .value { color: #2563eb; }
+        .icon-item:nth-child(3) .value { color: #d97706; }
+        .icon-item:nth-child(4) .value { color: #059669; }
+        /* ---------- MAHSULOTLAR ---------- */
+        .products-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 4px;
+        }
+        .product-card {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 2px solid rgba(167, 139, 250, 0.15);
+            border-radius: 22px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.8);
+            border-color: rgba(167, 139, 250, 0.4);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+        .product-image {
+            width: 100%;
+            aspect-ratio: 1 / 0.7;
+            background: rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+            flex-shrink: 0;
+            overflow: hidden;
+            position: relative;
+        }
+        .product-image svg {
+            width: 50%;
+            height: 50%;
+            max-width: 120px;
+        }
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        .product-info {
+            padding: 10px 12px 12px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+        .product-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #1a1a1e;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .product-price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .product-price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #7c3aed;
+        }
+        .product-old-price {
+            font-size: 0.7rem;
+            color: rgba(0, 0, 0, 0.3);
+            text-decoration: line-through;
+            font-weight: 400;
+        }
+        .product-discount {
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: #059669;
+            background: rgba(5, 150, 105, 0.1);
+            padding: 1px 8px;
+            border-radius: 40px;
+            border: 1px solid rgba(5, 150, 105, 0.15);
+        }
+        .product-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+        .btn-buy-payme,
+        .btn-buy-click,
+        .btn-cart {
+            padding: 5px 10px;
+            border-radius: 40px;
+            border: none;
+            font-size: 0.6rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            justify-content: center;
+            flex: 1;
+            white-space: nowrap;
+            min-width: 60px;
+        }
+        .btn-buy-payme {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            border: 1px solid transparent;
+        }
+        .btn-buy-payme:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+        .btn-buy-click {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            border: 1px solid transparent;
+        }
+        .btn-buy-click:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        .btn-buy-payme:active,
+        .btn-buy-click:active { transform: scale(0.96); }
+        .btn-cart {
+            background: rgba(255, 255, 255, 0.5);
+            color: #1a1a1e;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+        .btn-cart:hover {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(0, 0, 0, 0.15);
+        }
+        .btn-cart:active { transform: scale(0.96); }
+        /* ---------- FOOTER ---------- */
+        .footer-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+        .footer-actions .icon-btn {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid rgba(0, 0, 0, 0.06);
+            border-radius: 40px;
+            padding: 6px 14px;
+            color: rgba(0, 0, 0, 0.5);
+            font-size: 0.65rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+            cursor: default;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+        .footer-actions .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.7);
+            border-color: rgba(0, 0, 0, 0.12);
+        }
+        .footer-actions .icon-btn.sos {
+            background: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.2);
+            color: rgba(239, 68, 68, 0.7);
+        }
+        .footer-actions .icon-btn.sos:hover {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+        .footer-note {
+            text-align: center;
+            color: rgba(0, 0, 0, 0.12);
+            font-size: 0.5rem;
+            margin-top: 8px;
+            letter-spacing: 0.2em;
+            font-weight: 300;
+        }
+        /* ---------- SAVAT ---------- */
+        .cart-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s;
+        }
+        .cart-item:hover {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: rgba(167, 139, 250, 0.2);
+        }
+        .cart-item-image {
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .cart-item-image svg {
+            width: 30px;
+            height: 30px;
+        }
+        .cart-item-info {
+            flex: 1;
+        }
+        .cart-item-name {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #1a1a1e;
+        }
+        .cart-item-price {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #7c3aed;
+        }
+        .cart-item-remove {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: 40px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            color: #ef4444;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        .cart-item-remove:hover { background: rgba(239, 68, 68, 0.15); }
+        .cart-empty {
+            text-align: center;
+            color: rgba(0, 0, 0, 0.4);
+            padding: 40px 0;
+            font-size: 1.1rem;
+        }
+        .cart-total-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 18px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 34px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+        }
+        .cart-total-label {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1a1a1e;
+        }
+        .cart-total-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #7c3aed;
+        }
+        .cart-checkout-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .cart-checkout-btn {
+            flex: 1;
+            padding: 14px;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .cart-checkout-btn:hover { transform: scale(1.02); }
+        .cart-checkout-btn:active { transform: scale(0.96); }
+        .cart-checkout-btn.payme {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.3);
+        }
+        .cart-checkout-btn.click {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
+        }
+        /* ---------- KATEGORIYALAR ---------- */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            flex: 1;
+        }
+        .category-item {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 2px solid rgba(167, 139, 250, 0.15);
+            border-radius: 24px;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+        .category-item:hover {
+            transform: translateY(-4px);
+            background: rgba(255, 255, 255, 0.8);
+            border-color: rgba(167, 139, 250, 0.4);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+        .category-item:active { transform: scale(0.96); }
+        .category-item .cat-icon {
+            font-size: 2rem;
+            line-height: 1;
+            color: #7c3aed;
+        }
+        .category-item .cat-name {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #1a1a1e;
+            line-height: 1.2;
+        }
+        /* ---------- PROFIL ---------- */
+        .profile-card {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 34px;
+            padding: 20px 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+        }
+        .avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(167, 139, 250, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(167, 139, 250, 0.2);
+            flex-shrink: 0;
+        }
+        .avatar svg {
+            width: 50px;
+            height: 50px;
+        }
+        .user-info {
+            flex: 1;
+        }
+        .user-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1a1a1e;
+        }
+        .user-status {
+            font-size: 0.8rem;
+            color: #7c3aed;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+        .user-balance {
+            font-size: 0.8rem;
+            color: rgba(0, 0, 0, 0.5);
+            margin-top: 2px;
+        }
+        .order-status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        .order-status-item {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 24px;
+            padding: 14px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 4px;
+            transition: all 0.2s;
+            cursor: default;
+        }
+        .order-status-item:hover {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: rgba(167, 139, 250, 0.2);
+        }
+        .order-status-item .os-icon {
+            font-size: 1.8rem;
+            line-height: 1;
+            color: #7c3aed;
+        }
+        .order-status-item .os-label {
+            font-size: 0.6rem;
+            font-weight: 400;
+            color: rgba(0, 0, 0, 0.5);
+            text-align: center;
+            line-height: 1.2;
+        }
+        .profile-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 34px;
+            padding: 4px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 18px;
+            border-radius: 30px;
+            transition: 0.2s;
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: #1a1a1e;
+        }
+        .menu-item:hover { background: rgba(0, 0, 0, 0.03); }
+        .menu-item .arrow {
+            font-size: 1.2rem;
+            color: rgba(0, 0, 0, 0.2);
+        }
+        .menu-item.logout {
+            color: #ef4444;
+            border-top: 1px solid rgba(0, 0, 0, 0.04);
+            margin-top: 4px;
+            padding-top: 14px;
+        }
+        .menu-item.logout .arrow { display: none; }
+        .profile-footer { margin-top: 4px; }
+        /* ---------- PASTKI NAVIGATSIYA ---------- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 32px);
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 34px;
+            padding: 6px 10px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            padding: 4px 10px;
+            border-radius: 24px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+            min-width: 44px;
+            background: transparent;
+            font-family: inherit;
+        }
+        .nav-item:hover { background: rgba(0, 0, 0, 0.03); }
+        .nav-item.active {
+            border-color: rgba(167, 139, 250, 0.3);
+            background: rgba(167, 139, 250, 0.05);
+        }
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            stroke: rgba(0, 0, 0, 0.5);
+            transition: 0.2s;
+        }
+        .nav-item.active svg { stroke: #7c3aed; }
+        .nav-item .nav-label {
+            font-size: 0.45rem;
+            font-weight: 400;
+            color: rgba(0, 0, 0, 0.4);
+            letter-spacing: 0.03em;
+        }
+        .nav-item.active .nav-label { color: #7c3aed; }
+        /* ---------- DOKON PLUS TUGMASI ---------- */
+        .nav-shop-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            position: relative;
+            margin: 0 4px;
+        }
+        .nav-shop-plus {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(124,58,237,0.35);
+            transition: all 0.2s ease;
+            margin-top: -18px;
+        }
+        .nav-shop-btn:hover .nav-shop-plus { transform: scale(1.08); box-shadow: 0 6px 22px rgba(124,58,237,0.45); }
+        .nav-shop-btn:active .nav-shop-plus { transform: scale(0.94); }
+        .nav-shop-plus svg { width: 22px; height: 22px; stroke: white; }
+        .nav-shop-label { font-size: 0.42rem; font-weight: 500; color: #7c3aed; letter-spacing: 0.03em; margin-top: 2px; }
+        /* ---------- MODAL ---------- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: #ffffff;
+            border-radius: 40px;
+            max-width: 440px;
+            width: 100%;
+            padding: 28px 24px 32px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.05);
+            border: none;
+            border-radius: 40px;
+            width: 36px;
+            height: 36px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: rgba(0, 0, 0, 0.5);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-close:hover { background: rgba(0, 0, 0, 0.1); }
+        .modal h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #1a1a1e;
+        }
+        .modal .sub {
+            font-size: 0.85rem;
+            color: rgba(0, 0, 0, 0.4);
+            margin-bottom: 20px;
+        }
+        .modal .step-indicator {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .modal .step-dot {
+            flex: 1;
+            height: 4px;
+            border-radius: 4px;
+            background: rgba(0, 0, 0, 0.08);
+            transition: 0.3s;
+        }
+        .modal .step-dot.active { background: #7c3aed; }
+        .modal .step-dot.done { background: #a78bfa; }
+        .modal .form-step {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .modal .form-step.active { display: flex; }
+        .modal label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: rgba(0, 0, 0, 0.6);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+        .modal input,
+        .modal select {
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.03);
+            border: 2px solid rgba(0, 0, 0, 0.06);
+            border-radius: 30px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+            width: 100%;
+        }
+        .modal input:focus,
+        .modal select:focus {
+            border-color: #a78bfa;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+        }
+        .modal .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .modal .btn-primary {
+            padding: 14px;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 4px;
+        }
+        .modal .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.3);
+        }
+        .modal .btn-primary:active { transform: scale(0.96); }
+        .modal .btn-secondary {
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.05);
+            border: none;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            color: rgba(0, 0, 0, 0.6);
+        }
+        .modal .btn-secondary:hover { background: rgba(0, 0, 0, 0.08); }
+        .modal .error {
+            color: #ef4444;
+            font-size: 0.8rem;
+            margin-top: -8px;
+            display: none;
+        }
+        .modal .error.show { display: block; }
+        .modal .location-btn {
+            background: rgba(167, 139, 250, 0.1);
+            border: 2px dashed rgba(167, 139, 250, 0.3);
+            border-radius: 30px;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            color: #7c3aed;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        .modal .location-btn:hover {
+            background: rgba(167, 139, 250, 0.15);
+            border-color: #a78bfa;
+        }
+        .modal .location-status {
+            font-size: 0.8rem;
+            color: rgba(0, 0, 0, 0.4);
+            text-align: center;
+            margin-top: 2px;
+        }
+        .modal .telegram-status {
+            font-size: 0.8rem;
+            color: #059669;
+            text-align: center;
+            margin-top: 4px;
+            padding: 8px;
+            background: rgba(5, 150, 105, 0.06);
+            border-radius: 20px;
+            display: none;
+        }
+        .modal .telegram-status.show { display: block; }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 480px) {
+            .splash-content h1 { font-size: 3.6rem; }
+            .cursor { height: 3.6rem; }
+            .header { padding: 10px 12px; }
+            .logo-wrapper { font-size: 1.2rem; }
+            .logo-wrapper svg { width: 26px;
+                height: 26px; }
+            .icon-grid { grid-template-columns: repeat(2, 1fr);
+                gap: 8px; }
+            .products-grid { gap: 10px; }
+            .product-card { border-radius: 18px; }
+            .product-image { aspect-ratio: 1 / 0.6;
+                padding: 8px; }
+            .product-image svg { width: 45%;
+                max-width: 80px; }
+            .product-info { padding: 8px 10px 10px 10px;
+                gap: 3px; }
+            .product-name { font-size: 0.8rem; }
+            .product-price { font-size: 0.95rem; }
+            .product-old-price { font-size: 0.6rem; }
+            .product-discount { font-size: 0.5rem;
+                padding: 1px 6px; }
+            .btn-buy-payme,
+            .btn-buy-click,
+            .btn-cart { font-size: 0.5rem;
+                padding: 4px 6px; }
+            .page-header h2 { font-size: 1.2rem; }
+            .cart-item { padding: 10px 12px; }
+            .cart-item-image { width: 40px;
+                height: 40px; }
+            .cart-item-image svg { width: 24px;
+                height: 24px; }
+            .cart-total-price { font-size: 1.2rem; }
+            .categories-grid { gap: 10px; }
+            .category-item { padding: 12px 8px; }
+            .category-item .cat-icon { font-size: 1.6rem; }
+            .category-item .cat-name { font-size: 0.7rem; }
+            .profile-card { padding: 16px 14px;
+                flex-direction: column;
+                text-align: center; }
+            .avatar { width: 60px;
+                height: 60px; }
+            .avatar svg { width: 40px;
+                height: 40px; }
+            .order-status-grid { grid-template-columns: 1fr 1fr;
+                gap: 8px; }
+            .order-status-item { padding: 10px 6px; }
+            .order-status-item .os-icon { font-size: 1.4rem; }
+            .order-status-item .os-label { font-size: 0.55rem; }
+            .menu-item { font-size: 0.85rem;
+                padding: 10px 14px; }
+            .bottom-nav { padding: 4px 8px;
+                bottom: 10px; }
+            .nav-item { padding: 3px 6px;
+                min-width: 36px; }
+            .nav-item svg { width: 18px;
+                height: 18px; }
+            .banner { padding: 16px 12px;
+                min-height: 80px;
+                border-radius: 20px; }
+            .banner .title { font-size: 1.2rem; }
+            .banner .sub { font-size: 0.7rem; }
+            .modal { padding: 20px 16px 24px; }
+            .cart-checkout-actions { flex-direction: column; }
+        }
+        /* ===== DESKTOP MODE ===== */
+        body.desktop-mode {
+            padding: 24px 40px 90px 40px;
+        }
+        body.desktop-mode #root { max-width: 1100px; }
+        body.desktop-mode .main-content { flex-direction: column; }
+        .desktop-mode .products-grid { grid-template-columns: repeat(4, 1fr);
+            gap: 16px; }
+        .desktop-mode .categories-grid { grid-template-columns: repeat(4, 1fr);
+            gap: 16px; }
+        .desktop-mode .icon-grid { grid-template-columns: repeat(4, 1fr); }
+        .desktop-mode .header { padding: 18px 28px; }
+        .desktop-mode .logo-wrapper { font-size: 1.8rem; }
+        .desktop-mode .search-bar { padding: 14px 20px;
+            font-size: 1rem; }
+        .desktop-mode .banner { padding: 36px 32px;
+            min-height: 160px; }
+        .desktop-mode .banner .title { font-size: 2.2rem; }
+        .desktop-mode .product-image { aspect-ratio: 1 / 0.75; }
+        .desktop-mode .page { max-width: 900px;
+            margin: 0 auto; }
+        .desktop-mode .order-status-grid { grid-template-columns: repeat(4, 1fr); }
+        .desktop-mode .profile-card { flex-direction: row;
+            text-align: left; }
+        .desktop-mode .bottom-nav {
+            max-width: 600px;
+        }
+        .desktop-mode .product-name { font-size: 1rem; }
+        .desktop-mode .product-price { font-size: 1.1rem; }
+        .desktop-mode .btn-buy-payme,
+        .desktop-mode .btn-buy-click,
+        .desktop-mode .btn-cart { font-size: 0.65rem; padding: 6px 10px; }
+
+        /* ===================== ADMIN PANEL ===================== */
+        .admin-overlay {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: #0f0f13; z-index: 500; display:none; overflow-y:auto;
+        }
+        .admin-overlay.open { display:block; }
+        .admin-container { max-width:900px; margin:0 auto; padding:20px 16px 60px; }
+        .admin-header {
+            display:flex; justify-content:space-between; align-items:center;
+            padding:16px 20px; background:rgba(124,58,237,0.15);
+            border:1px solid rgba(167,139,250,0.2); border-radius:24px; margin-bottom:20px;
+        }
+        .admin-logo { font-size:1.3rem; font-weight:700; background:linear-gradient(135deg,#a78bfa,#60a5fa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .admin-close { background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); border-radius:40px; padding:6px 16px; color:#ef4444; cursor:pointer; font-size:0.85rem; transition:0.2s; }
+        .admin-close:hover { background:rgba(239,68,68,0.25); }
+        .admin-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+        .admin-tab {
+            padding:8px 16px; border-radius:40px; border:1px solid rgba(167,139,250,0.2);
+            background:rgba(255,255,255,0.04); color:rgba(255,255,255,0.5); font-size:0.8rem;
+            cursor:pointer; transition:0.2s; font-family:inherit;
+        }
+        .admin-tab.active { background:rgba(124,58,237,0.3); border-color:rgba(167,139,250,0.5); color:#a78bfa; }
+        .admin-tab:hover { background:rgba(124,58,237,0.15); color:#c4b5fd; }
+        .admin-section { display:none; }
+        .admin-section.active { display:block; }
+        .admin-card {
+            background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07);
+            border-radius:20px; padding:18px; margin-bottom:14px;
+        }
+        .admin-card h3 { color:#e2e2e6; font-size:1rem; margin-bottom:14px; }
+        .admin-product-row {
+            display:flex; align-items:center; gap:12px; padding:10px 14px;
+            background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05);
+            border-radius:16px; margin-bottom:8px;
+        }
+        .admin-product-img { width:44px; height:44px; border-radius:12px; background:rgba(167,139,250,0.12); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:1.2rem; overflow:hidden; }
+        .admin-product-img img { width:100%; height:100%; object-fit:cover; }
+        .admin-product-info { flex:1; }
+        .admin-product-name { color:#e2e2e6; font-size:0.9rem; font-weight:500; }
+        .admin-product-meta { color:rgba(255,255,255,0.4); font-size:0.75rem; margin-top:2px; }
+        .admin-del-btn { background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.25); border-radius:40px; padding:5px 12px; color:#ef4444; font-size:0.72rem; cursor:pointer; transition:0.2s; flex-shrink:0; }
+        .admin-del-btn:hover { background:rgba(239,68,68,0.25); }
+        .admin-form-group { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; }
+        .admin-form-group label { font-size:0.7rem; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:0.08em; }
+        .admin-input {
+            padding:10px 14px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);
+            border-radius:14px; color:#e2e2e6; font-size:0.9rem; outline:none; transition:0.2s; width:100%; font-family:inherit;
+        }
+        .admin-input:focus { border-color:rgba(167,139,250,0.5); background:rgba(124,58,237,0.08); }
+        .admin-input::placeholder { color:rgba(255,255,255,0.2); }
+        .admin-btn-primary { width:100%; padding:12px; background:linear-gradient(135deg,#7c3aed,#6d28d9); color:white; border:none; border-radius:14px; font-size:0.9rem; font-weight:600; cursor:pointer; transition:0.2s; font-family:inherit; margin-top:4px; }
+        .admin-btn-primary:hover { transform:scale(1.01); box-shadow:0 4px 16px rgba(124,58,237,0.4); }
+        .admin-img-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+        .admin-img-slot {
+            width:70px; height:70px; border-radius:14px; background:rgba(255,255,255,0.05);
+            border:2px dashed rgba(167,139,250,0.3); display:flex; align-items:center; justify-content:center;
+            cursor:pointer; overflow:hidden; position:relative; flex-shrink:0;
+        }
+        .admin-img-slot img { width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; }
+        .admin-img-slot span { color:rgba(167,139,250,0.6); font-size:1.4rem; position:relative; z-index:1; }
+        .admin-price-row { display:flex; gap:10px; }
+        .admin-price-row .admin-form-group { flex:1; }
+        .admin-banner-preview {
+            width:100%; height:120px; border-radius:16px; background:rgba(124,58,237,0.1);
+            border:2px dashed rgba(167,139,250,0.3); display:flex; align-items:center; justify-content:center;
+            overflow:hidden; margin-bottom:12px; cursor:pointer; position:relative;
+        }
+        .admin-banner-preview img { width:100%; height:100%; object-fit:cover; }
+        .admin-banner-preview span { color:rgba(167,139,250,0.5); font-size:0.85rem; }
+        .admin-stat-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+        .admin-stat-box { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:16px; padding:14px 16px; text-align:center; }
+        .admin-stat-num { font-size:1.6rem; font-weight:700; background:linear-gradient(135deg,#a78bfa,#60a5fa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .admin-stat-label { font-size:0.7rem; color:rgba(255,255,255,0.35); margin-top:2px; }
+        .admin-seller-row {
+            display:flex; align-items:center; gap:12px; padding:12px 14px;
+            background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05);
+            border-radius:16px; margin-bottom:8px;
+        }
+        .admin-seller-avatar { width:44px; height:44px; border-radius:50%; background:rgba(167,139,250,0.12); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:1rem; color:#a78bfa; font-weight:600; }
+        .admin-seller-info { flex:1; }
+        .admin-seller-name { color:#e2e2e6; font-size:0.9rem; font-weight:500; }
+        .admin-seller-meta { color:rgba(255,255,255,0.4); font-size:0.73rem; margin-top:2px; }
+        .admin-toggle-btn { padding:5px 12px; border-radius:40px; font-size:0.72rem; cursor:pointer; transition:0.2s; border:1px solid; flex-shrink:0; }
+        .admin-toggle-btn.active-seller { background:rgba(5,150,105,0.12); border-color:rgba(5,150,105,0.3); color:#10b981; }
+        .admin-toggle-btn.active-seller:hover { background:rgba(239,68,68,0.12); border-color:rgba(239,68,68,0.3); color:#ef4444; }
+        .admin-toggle-btn.blocked-seller { background:rgba(239,68,68,0.12); border-color:rgba(239,68,68,0.3); color:#ef4444; }
+        .admin-toggle-btn.blocked-seller:hover { background:rgba(5,150,105,0.12); border-color:rgba(5,150,105,0.3); color:#10b981; }
+        .admin-application-row {
+            display:flex; flex-direction:column; gap:8px; padding:14px;
+            background:rgba(255,255,255,0.03); border:1px solid rgba(167,139,250,0.15);
+            border-radius:16px; margin-bottom:8px;
+        }
+        .admin-application-row .app-info { color:#e2e2e6; font-size:0.88rem; }
+        .admin-application-row .app-meta { color:rgba(255,255,255,0.4); font-size:0.75rem; }
+        .admin-application-row .app-btns { display:flex; gap:8px; margin-top:4px; }
+        .app-accept-btn { padding:6px 14px; background:rgba(5,150,105,0.15); border:1px solid rgba(5,150,105,0.3); border-radius:40px; color:#10b981; font-size:0.75rem; cursor:pointer; transition:0.2s; }
+        .app-accept-btn:hover { background:rgba(5,150,105,0.3); }
+        .app-reject-btn { padding:6px 14px; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.25); border-radius:40px; color:#ef4444; font-size:0.75rem; cursor:pointer; transition:0.2s; }
+        .app-reject-btn:hover { background:rgba(239,68,68,0.2); }
+
+        /* ===================== DOKON YARATISH MODAL ===================== */
+        .shop-modal-overlay {
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.6); backdrop-filter:blur(12px);
+            -webkit-backdrop-filter:blur(12px); display:none; align-items:center;
+            justify-content:center; z-index:300; padding:20px;
+        }
+        .shop-modal-overlay.open { display:flex; }
+        .shop-modal { background:#ffffff; border-radius:40px; max-width:440px; width:100%; padding:28px 24px 32px; max-height:92vh; overflow-y:auto; position:relative; }
+        .shop-step { display:none; flex-direction:column; gap:14px; }
+        .shop-step.active { display:flex; }
+        .shop-pay-options { display:flex; gap:10px; }
+        .shop-pay-btn { flex:1; padding:12px; border-radius:14px; border:2px solid rgba(0,0,0,0.08); background:rgba(0,0,0,0.03); text-align:center; cursor:pointer; transition:0.2s; font-size:0.85rem; font-weight:500; color:#1a1a1e; }
+        .shop-pay-btn:hover { border-color:rgba(167,139,250,0.4); background:rgba(167,139,250,0.06); }
+        .shop-pay-btn.selected { border-color:#7c3aed; background:rgba(124,58,237,0.08); color:#7c3aed; }
+        .plan-box { padding:14px 16px; border-radius:16px; background:rgba(124,58,237,0.06); border:1px solid rgba(124,58,237,0.15); font-size:0.82rem; color:rgba(0,0,0,0.6); line-height:1.6; }
+        .plan-box strong { color:#7c3aed; }
+
+        /* ===================== DO'KON SAHIFASI ===================== */
+        .shop-page-overlay {
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:#f5f5f7; z-index:250; display:none; overflow-y:auto;
+        }
+        .shop-page-overlay.open { display:block; }
+        .shop-page-inner { max-width:480px; margin:0 auto; padding:16px 16px 100px; }
+        .shop-banner-img { width:100%; height:140px; object-fit:cover; border-radius:24px; background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(96,165,250,0.2)); }
+        .shop-info-row { display:flex; align-items:center; gap:12px; padding:14px 0 4px; }
+        .shop-logo-circle { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#a78bfa,#60a5fa); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.2rem; color:white; flex-shrink:0; }
+        .shop-title { font-size:1.2rem; font-weight:700; color:#1a1a1e; }
+        .shop-subtitle { font-size:0.8rem; color:rgba(0,0,0,0.45); margin-top:2px; }
+        .shop-products-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+        .shop-add-product-btn { width:100%; padding:13px; background:linear-gradient(135deg,#7c3aed,#6d28d9); color:white; border:none; border-radius:40px; font-size:0.9rem; font-weight:600; cursor:pointer; transition:0.2s; margin-top:12px; font-family:inherit; }
+        .shop-add-product-btn:hover { transform:scale(1.01); box-shadow:0 4px 16px rgba(124,58,237,0.3); }
+        .review-card { background:rgba(255,255,255,0.6); backdrop-filter:blur(20px); border:1px solid rgba(0,0,0,0.05); border-radius:20px; padding:14px 16px; margin-bottom:10px; }
+        .review-stars { color:#f59e0b; font-size:0.9rem; margin-bottom:4px; }
+        .review-text { font-size:0.85rem; color:rgba(0,0,0,0.65); }
+        .review-author { font-size:0.72rem; color:rgba(0,0,0,0.35); margin-top:6px; }
+
+        /* ===================== CHAT MODAL ===================== */
+        .chat-overlay {
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:#f5f5f7; z-index:350; display:none; flex-direction:column;
+        }
+        .chat-overlay.open { display:flex; }
+        .chat-header { display:flex; align-items:center; gap:12px; padding:14px 16px; background:rgba(255,255,255,0.7); backdrop-filter:blur(20px); border-bottom:1px solid rgba(0,0,0,0.06); }
+        .chat-back { background:rgba(0,0,0,0.05); border:none; border-radius:40px; padding:6px 14px; font-size:0.85rem; cursor:pointer; color:rgba(0,0,0,0.5); transition:0.2s; }
+        .chat-back:hover { background:rgba(0,0,0,0.1); }
+        .chat-title { font-size:1rem; font-weight:600; color:#1a1a1e; }
+        .chat-messages { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
+        .chat-msg { max-width:78%; padding:10px 14px; border-radius:20px; font-size:0.88rem; line-height:1.4; }
+        .chat-msg.mine { background:linear-gradient(135deg,#7c3aed,#6d28d9); color:white; align-self:flex-end; border-bottom-right-radius:6px; }
+        .chat-msg.theirs { background:rgba(255,255,255,0.8); color:#1a1a1e; align-self:flex-start; border-bottom-left-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+        .chat-input-row { display:flex; gap:8px; padding:12px 16px; background:rgba(255,255,255,0.7); backdrop-filter:blur(20px); border-top:1px solid rgba(0,0,0,0.06); }
+        .chat-input { flex:1; padding:10px 16px; background:rgba(0,0,0,0.04); border:1px solid rgba(0,0,0,0.07); border-radius:40px; font-size:0.9rem; outline:none; font-family:inherit; }
+        .chat-input:focus { border-color:rgba(167,139,250,0.4); }
+        .chat-send-btn { padding:10px 18px; background:linear-gradient(135deg,#7c3aed,#6d28d9); color:white; border:none; border-radius:40px; font-size:0.85rem; font-weight:600; cursor:pointer; transition:0.2s; font-family:inherit; }
+        .chat-send-btn:hover { transform:scale(1.03); }
+    </style>
+</head>
+<body>
+    <div id="root">
+
+        <!-- SPLASH -->
+        <div id="splash" class="splash-overlay">
+            <div class="splash-content">
+                <div class="title-wrapper">
+                    <h1 id="splash-title"></h1>
+                    <span class="cursor" id="cursor"></span>
+                </div>
+                <p id="splash-subtitle">xush kelibsiz</p>
+                <div id="choiceContainer" class="choice-container">
+                    <div class="choice-title">— qurilmani tanlang —</div>
+                    <div class="choice-buttons">
+                        <button class="choice-btn" id="desktopBtn">
+                            <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="4" y="6" width="48" height="32" rx="4" stroke="rgba(0,0,0,0.3)" stroke-width="1.5"/>
+                                <rect x="8" y="10" width="40" height="24" rx="2" fill="rgba(0,0,0,0.03)" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
+                                <rect x="18" y="38" width="20" height="3" rx="1.5" fill="rgba(0,0,0,0.2)"/>
+                                <rect x="22" y="41" width="12" height="3" rx="1.5" fill="rgba(0,0,0,0.15)"/>
+                                <rect x="12" y="44" width="32" height="2" rx="1" fill="rgba(0,0,0,0.08)"/>
+                                <rect x="10" y="12" width="36" height="20" rx="1" fill="url(#screenGrad)" opacity="0.3"/>
+                                <defs>
+                                    <linearGradient id="screenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#a78bfa" />
+                                        <stop offset="100%" stop-color="#60a5fa" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <span>Kompyuter</span>
+                        </button>
+                        <button class="choice-btn" id="mobileBtn">
+                            <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="18" y="4" width="28" height="52" rx="6" stroke="rgba(0,0,0,0.3)" stroke-width="1.5"/>
+                                <rect x="22" y="8" width="20" height="44" rx="4" fill="rgba(0,0,0,0.03)" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
+                                <rect x="24" y="12" width="16" height="32" rx="2" fill="url(#phoneScreen)" opacity="0.4"/>
+                                <defs>
+                                    <linearGradient id="phoneScreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#a78bfa" />
+                                        <stop offset="100%" stop-color="#60a5fa" />
+                                    </linearGradient>
+                                </defs>
+                                <rect x="28" y="10" width="8" height="2" rx="1" fill="rgba(0,0,0,0.2)"/>
+                                <rect x="26" y="47" width="12" height="2" rx="1" fill="rgba(0,0,0,0.15)"/>
+                                <circle cx="32" cy="9" r="1.5" fill="rgba(0,0,0,0.15)"/>
+                            </svg>
+                            <span>Telefon</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ASOSIY (UY) -->
+        <div class="main-content" id="mainContent">
+            <div class="header">
+                <span class="logo-wrapper">
+                    <img id="siteLogoImg" src="" alt="" style="height:32px;width:32px;object-fit:contain;border-radius:8px;display:none;" />
+                    <svg id="siteLogoDefault" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#a78bfa" />
+                            <stop offset="100%" stop-color="#60a5fa" />
+                        </linearGradient></defs>
+                        <rect x="2" y="2" width="56" height="56" rx="16" fill="url(#logoGrad)" opacity="0.2" stroke="rgba(0,0,0,0.05)" stroke-width="1"/>
+                        <rect x="12" y="12" width="36" height="36" rx="8" fill="url(#logoGrad)" opacity="0.3"/>
+                        <circle cx="30" cy="30" r="10" fill="url(#logoGrad)"/>
+                        <path d="M22 30 L28 36 L38 26" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    </svg>
+                    UZUNITED
+                </span>
+                <div class="header-actions">
+                    <span class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(0,0,0,0.5)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                    <span class="icon-btn" id="cartBadgeBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(0,0,0,0.5)" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+                        <span class="badge" id="cartCount">0</span>
+                    </span>
+                </div>
+            </div>
+
+            <input class="search-bar" type="text" placeholder="Mahsulotlarni qidiring..." id="searchInput" />
+
+            <div class="banner">
+                <div class="title">Yangi mahsulotlar</div>
+                <div class="sub">Chegirmalar 50% gacha</div>
+                <span class="tag">Chegirma</span>
+            </div>
+
+            <div class="icon-grid">
+                <div class="icon-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span class="label">SOTUV TUGMALARI</span><span class="value">12</span></div>
+                <div class="icon-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg><span class="label">SOTIB OLISH</span><span class="value">8</span></div>
+                <div class="icon-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="1.5"><path d="M12 2v4M12 18v4M4 12H2M6 12H4M20 12h-2M22 12h-2M19.07 4.93l-2.83 2.83M17.24 17.24l2.83 2.83M4.93 4.93l2.83 2.83M6.76 17.24l-2.83 2.83"/><circle cx="12" cy="12" r="3"/></svg><span class="label">QO'SHIMCHA</span><span class="value">+5</span></div>
+                <div class="icon-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span class="label">QURILMALAR</span><span class="value">13</span></div>
+            </div>
+
+            <div class="products-grid" id="productsGrid"></div>
+
+            <div class="footer-actions">
+                <a href="https://t.me/uzunited_support" target="_blank" class="icon-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(0,0,0,0.4)" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.362 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.574 2.81.7A2 2 0 0122 16.92z"/></svg>ALOQA</a>
+                <a href="https://t.me/uzunited_help" target="_blank" class="icon-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(0,0,0,0.4)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>YORDAM</a>
+                <a href="https://t.me/uzunited_sos" target="_blank" class="icon-btn sos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>SOS</a>
+            </div>
+            <div class="footer-note">— shaffof · ios 26 —</div>
+        </div>
+
+        <!-- SAVAT -->
+        <div class="page" id="cartPage">
+            <div class="page-header">
+                <h2>Savat</h2>
+                <button class="page-back" id="cartBack">Orqaga</button>
+            </div>
+            <div class="cart-items-list" id="cartItemsList"><div class="cart-empty">Savat bo'sh</div></div>
+            <div id="cartFooter" style="display:none;">
+                <div class="cart-total-box">
+                    <span class="cart-total-label">Jami:</span>
+                    <span class="cart-total-price" id="cartTotalPrice">$0.00</span>
+                </div>
+                <div class="cart-checkout-actions">
+                    <button class="cart-checkout-btn payme" id="cartCheckoutPayme">💳 Payme</button>
+                    <button class="cart-checkout-btn click" id="cartCheckoutClick">💳 Click</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KATEGORIYALAR -->
+        <div class="page" id="categoriesPage">
+            <div class="page-header">
+                <h2>Kategoriyalar</h2>
+                <button class="page-back" id="categoriesBack">Orqaga</button>
+            </div>
+            <input class="search-bar" type="text" placeholder="Kategoriyalarni qidiring..." id="categoriesSearch" style="margin-bottom:4px;" />
+            <div class="categories-grid" id="categoriesGrid"></div>
+        </div>
+
+        <!-- PROFIL -->
+        <div class="page" id="profilePage">
+            <div class="page-header">
+                <h2>Profil</h2>
+                <button class="page-back" id="profileBack">Orqaga</button>
+            </div>
+            <div id="profileContent"></div>
+        </div>
+
+        <!-- MODAL: Profil -->
+        <div class="modal-overlay" id="profileModal">
+            <div class="modal">
+                <button class="modal-close" id="modalClose">✕</button>
+                <h2>Profil ma'lumotlari</h2>
+                <div class="sub">To'lovni davom ettirish uchun ma'lumotlaringizni kiriting</div>
+                <div class="step-indicator">
+                    <span class="step-dot active" id="stepDot1"></span>
+                    <span class="step-dot" id="stepDot2"></span>
+                    <span class="step-dot" id="stepDot3"></span>
+                </div>
+
+                <!-- 1-qadam -->
+                <div class="form-step active" id="step1">
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" id="regEmail" placeholder="example@mail.com" />
+                    </div>
+                    <div class="input-group">
+                        <label>Parol</label>
+                        <input type="password" id="regPassword" placeholder="Kamida 6 belgi" />
+                    </div>
+                    <div class="error" id="step1Error">Iltimos, email va parolni to'ldiring (parol 6+ belgi).</div>
+                    <button class="btn-primary" id="step1Next">Davom etish →</button>
+                </div>
+
+                <!-- 2-qadam -->
+                <div class="form-step" id="step2">
+                    <div class="input-group">
+                        <label>Ism</label>
+                        <input type="text" id="regFirstName" placeholder="Jasurbek" />
+                    </div>
+                    <div class="input-group">
+                        <label>Familiya</label>
+                        <input type="text" id="regLastName" placeholder="Alimov" />
+                    </div>
+                    <div class="input-group">
+                        <label>Telefon raqam</label>
+                        <input type="tel" id="regPhone" placeholder="+998 90 123 45 67" />
+                    </div>
+                    <div class="input-group">
+                        <label>Telegram username</label>
+                        <input type="text" id="regTelegram" placeholder="@username" />
+                    </div>
+                    <div class="input-group">
+                        <label>Telegram ID (chat ID)</label>
+                        <input type="text" id="regTelegramId" placeholder="7786233288" value="7786233288" />
+                    </div>
+                    <div class="input-group">
+                        <label>Joylashuv</label>
+                        <div style="display:flex; gap:8px;">
+                            <input type="text" id="regLocation" placeholder="Masalan: Toshkent, Chilonzor" style="flex:1;" />
+                            <button class="location-btn" id="getLocationBtn" style="min-width:44px; padding:8px 12px; border:2px dashed #a78bfa; border-radius:30px; background:rgba(167,139,250,0.08); cursor:pointer; color:#7c3aed;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </button>
+                        </div>
+                        <div class="location-status" id="locationStatus">📍 Qo'lda yozing yoki tugmani bosing</div>
+                    </div>
+                    <div class="error" id="step2Error">Iltimos, barcha maydonlarni to'ldiring.</div>
+                    <button class="btn-primary" id="step2Next">Davom etish →</button>
+                    <button class="btn-secondary" id="step2Back">⬅ Orqaga</button>
+                </div>
+
+                <!-- 3-qadam (saqlash) -->
+                <div class="form-step" id="step3">
+                    <div id="telegramStatus" class="telegram-status"></div>
+                    <div style="text-align:center; padding:12px 0; color:rgba(0,0,0,0.5); font-size:0.9rem;">
+                        ✅ Ma'lumotlaringiz tayyor. Saqlash uchun tugmani bosing.
+                    </div>
+                    <div class="error" id="step4Error"></div>
+                    <button class="btn-primary" id="step4Submit">✅ Saqlash</button>
+                    <button class="btn-secondary" id="step4Back">⬅ Orqaga</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- NAVIGATSIYA -->
+        <div class="bottom-nav">
+            <button class="nav-item active" data-section="home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9"/><path d="M5 10v10a1 1 0 001 1h3a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1h3a1 1 0 001-1V10"/></svg>
+                <span class="nav-label">Uy</span>
+            </button>
+            <button class="nav-item" data-section="cart">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+                <span class="nav-label">Savat</span>
+            </button>
+            <button class="nav-shop-btn" id="navShopBtn">
+                <div class="nav-shop-plus">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+                </div>
+                <span class="nav-shop-label">Dokon</span>
+            </button>
+            <button class="nav-item" data-section="categories">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="9" y1="2" x2="9" y2="22"/></svg>
+                <span class="nav-label">Toifalar</span>
+            </button>
+            <button class="nav-item" data-section="profile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span class="nav-label">Profil</span>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ===================== ADMIN PANEL ===================== -->
+    <div class="admin-overlay" id="adminOverlay">
+      <div class="admin-container">
+        <div class="admin-header">
+          <span class="admin-logo">⚙️ UZUNITED Admin</span>
+          <button class="admin-close" id="adminClose">✕ Yopish</button>
+        </div>
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-atab="dashboard">📊 Dashboard</button>
+          <button class="admin-tab" data-atab="products">📦 Mahsulotlar</button>
+          <button class="admin-tab" data-atab="addproduct">➕ Mahsulot qo'shish</button>
+          <button class="admin-tab" data-atab="banner">🖼 Baner</button>
+          <button class="admin-tab" data-atab="sellers">🏪 Sotuvchilar</button>
+          <button class="admin-tab" data-atab="applications">📋 Arizalar</button>
+          <button class="admin-tab" data-atab="settings">⚙️ Sozlama</button>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="admin-section active" id="atab-dashboard">
+          <div class="admin-stat-row">
+            <div class="admin-stat-box"><div class="admin-stat-num" id="stat-products">0</div><div class="admin-stat-label">Mahsulotlar</div></div>
+            <div class="admin-stat-box"><div class="admin-stat-num" id="stat-sellers">0</div><div class="admin-stat-label">Sotuvchilar</div></div>
+            <div class="admin-stat-box"><div class="admin-stat-num" id="stat-apps">0</div><div class="admin-stat-label">Arizalar</div></div>
+            <div class="admin-stat-box"><div class="admin-stat-num">$0</div><div class="admin-stat-label">Daromad</div></div>
+          </div>
+          <div class="admin-card"><h3>🏪 So'nggi do'konlar</h3><div id="admin-recent-sellers"></div></div>
+        </div>
+
+        <!-- Mahsulotlar -->
+        <div class="admin-section" id="atab-products">
+          <div class="admin-card"><h3>📦 Barcha mahsulotlar</h3><div id="admin-products-list"></div></div>
+        </div>
+
+        <!-- Mahsulot qo'shish -->
+        <div class="admin-section" id="atab-addproduct">
+          <div class="admin-card">
+            <h3>➕ Yangi mahsulot qo'shish</h3>
+            <div class="admin-form-group"><label>Mahsulot nomi</label><input class="admin-input" id="ap-name" placeholder="Mahsulot nomi..." /></div>
+            <div class="admin-form-group"><label>Kategoriya</label>
+              <select class="admin-input" id="ap-category">
+                <option>Mobil telefonlar</option><option>Kompyuterlar</option><option>Elektronika</option>
+                <option>Maishiy texnika</option><option>Kiyimlar</option><option>Oyoq kiyimlari</option>
+                <option>Aksessuarlar</option><option>Sport va ko'ngilochar</option>
+              </select>
+            </div>
+            <div class="admin-price-row">
+              <div class="admin-form-group"><label>Narxi ($)</label><input class="admin-input" id="ap-price" type="number" placeholder="29.99" /></div>
+              <div class="admin-form-group"><label>Eski narxi ($)</label><input class="admin-input" id="ap-oldprice" type="number" placeholder="49.99" /></div>
+            </div>
+            <div class="admin-form-group"><label>Tavsif</label><textarea class="admin-input" id="ap-desc" rows="3" placeholder="Mahsulot haqida..." style="resize:vertical;"></textarea></div>
+            <div class="admin-form-group"><label>4 ta rasm (bosing va tanlang)</label>
+              <div class="admin-img-row">
+                <div class="admin-img-slot" id="img-slot-0"><span>+</span><input type="file" accept="image/*" style="position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;top:0;left:0;" onchange="previewAdminImg(this,0)"></div>
+                <div class="admin-img-slot" id="img-slot-1"><span>+</span><input type="file" accept="image/*" style="position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;top:0;left:0;" onchange="previewAdminImg(this,1)"></div>
+                <div class="admin-img-slot" id="img-slot-2"><span>+</span><input type="file" accept="image/*" style="position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;top:0;left:0;" onchange="previewAdminImg(this,2)"></div>
+                <div class="admin-img-slot" id="img-slot-3"><span>+</span><input type="file" accept="image/*" style="position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;top:0;left:0;" onchange="previewAdminImg(this,3)"></div>
+              </div>
+            </div>
+            <button class="admin-btn-primary" id="ap-submit">✅ Mahsulotni saytga qo'shish</button>
+            <div id="ap-msg" style="margin-top:8px;font-size:0.82rem;color:#10b981;display:none;">✅ Mahsulot muvaffaqiyatli qo'shildi!</div>
+          </div>
+        </div>
+
+        <!-- Baner -->
+        <div class="admin-section" id="atab-banner">
+          <div class="admin-card">
+            <h3>🖼 Baner rasmini sozlash</h3>
+            <p style="color:rgba(255,255,255,0.4);font-size:0.82rem;margin-bottom:12px;">Saytda koʻrinadigan chegirmali baner rasmini shu yerdan yangilang.</p>
+            <div class="admin-banner-preview" id="bannerPreviewAdmin" onclick="document.getElementById('bannerFileInput').click()">
+              <span id="bannerPreviewText">🖼 Rasm tanlash uchun bosing</span>
+              <img id="bannerPreviewImg" src="" alt="" style="display:none;position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;">
+              <input type="file" id="bannerFileInput" accept="image/*" style="display:none" onchange="adminSetBanner(this)">
+            </div>
+            <div class="admin-form-group"><label>Banner sarlavhasi</label><input class="admin-input" id="bannerTitle" placeholder="Yangi mahsulotlar" /></div>
+            <div class="admin-form-group"><label>Tavsif</label><input class="admin-input" id="bannerSub" placeholder="Chegirmalar 50% gacha" /></div>
+            <button class="admin-btn-primary" id="bannerSaveBtn">💾 Banerni saqlash</button>
+            <div id="banner-msg" style="margin-top:8px;font-size:0.82rem;color:#10b981;display:none;">✅ Baner yangilandi!</div>
+          </div>
+        </div>
+
+        <!-- Sotuvchilar -->
+        <div class="admin-section" id="atab-sellers">
+          <div class="admin-card"><h3>🏪 Barcha do'kon egasilari</h3><div id="admin-sellers-list"></div></div>
+        </div>
+
+        <!-- Arizalar -->
+        <div class="admin-section" id="atab-applications">
+          <div class="admin-card"><h3>📋 Yangi do'kon arizalari</h3><div id="admin-applications-list"></div></div>
+        </div>
+
+        <!-- Sozlama -->
+        <div class="admin-section" id="atab-settings">
+          <div class="admin-card">
+            <h3>⚙️ Sayt sozlamalari</h3>
+            <div class="admin-form-group"><label>Sayt nomi</label><input class="admin-input" value="UZUNITED" /></div>
+            <div class="admin-form-group">
+              <label>Sayt logotipi</label>
+              <div style="display:flex;gap:12px;align-items:center;">
+                <div class="admin-img-slot" id="logoUploadSlot" style="width:64px;height:64px;">
+                  <span id="logoSlotPlus">+</span>
+                  <img id="logoSlotPreview" src="" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;border-radius:12px;display:none;">
+                  <input type="file" accept="image/*" style="position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;top:0;left:0;" onchange="adminUploadLogo(this)">
+                </div>
+                <div style="font-size:0.75rem;color:rgba(255,255,255,0.35);">Header da UZUNITED yonida ko'rinadi</div>
+              </div>
+            </div>
+            <div class="admin-form-group"><label>Payme Merchant ID</label><input class="admin-input" id="set-payme" placeholder="587f72c72cac0d162c722ae2" /></div>
+            <div class="admin-form-group"><label>Click Service ID</label><input class="admin-input" id="set-click" placeholder="36" /></div>
+            <div class="admin-form-group"><label>Obuna narxi (yangi — 3 oy)</label><input class="admin-input" value="$2/oy" /></div>
+            <div class="admin-form-group"><label>Obuna narxi (keyin)</label><input class="admin-input" value="$19/oy" /></div>
+            <button class="admin-btn-primary">💾 Saqlash</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== DOKON YARATISH MODAL ===================== -->
+    <div class="shop-modal-overlay" id="shopCreateModal">
+      <div class="shop-modal">
+        <button class="modal-close" id="shopModalClose" style="top:16px;right:20px;">✕</button>
+        <h2 style="font-size:1.5rem;font-weight:700;color:#1a1a1e;margin-bottom:4px;">🏪 Do'kon ochish</h2>
+        <div class="sub" style="font-size:0.82rem;color:rgba(0,0,0,0.4);margin-bottom:18px;">UZUNITED platformasida o'z do'koningizni oching</div>
+        <div class="step-indicator">
+          <span class="step-dot active" id="sDot1"></span>
+          <span class="step-dot" id="sDot2"></span>
+          <span class="step-dot" id="sDot3"></span>
+        </div>
+
+        <!-- 1-qadam: Do'kon ma'lumotlari -->
+        <div class="shop-step active" id="sStep1">
+          <p style="font-size:0.82rem;color:rgba(0,0,0,0.5);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Qadam 1 · Do'kon haqida ma'lumotlar</p>
+          <div class="input-group"><label>Do'kon nomi (Shop Name)</label><input class="search-bar" style="margin:0;" id="sName" placeholder="Aloqa Mobile, Gamer Zone…" /></div>
+          <div class="input-group"><label>Do'kon havolasi (subdomain)</label><input class="search-bar" style="margin:0;" id="sSubdomain" placeholder="aloqa → uzunited.uz/aloqa" /></div>
+          <div class="input-group"><label>Kategoriya</label>
+            <select class="search-bar" style="margin:0;" id="sCategory">
+              <option>Elektronika</option><option>Kiyim-kechak</option><option>O'yin aktivlari</option>
+              <option>Mobil telefonlar</option><option>Maishiy texnika</option><option>Sport</option><option>Boshqa</option>
+            </select>
+          </div>
+          <div class="input-group"><label>Do'kon logotipi</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <div class="admin-img-slot" id="sLogoSlot" style="width:60px;height:60px;flex-shrink:0;"><span>+</span><input type="file" accept="image/*" style="position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;top:0;left:0;" onchange="previewShopImg(this,'sLogoSlot')"></div>
+              <div style="font-size:0.75rem;color:rgba(0,0,0,0.35);">Do'kon logotipi</div>
+            </div>
+          </div>
+          <div class="input-group"><label>Do'kon banneri</label>
+            <div class="admin-banner-preview" id="sBannerSlot" style="margin:0;height:80px;" onclick="document.getElementById('sBannerFile').click()">
+              <span>🖼 Banner rasm</span>
+              <input type="file" id="sBannerFile" accept="image/*" style="display:none" onchange="previewShopBanner(this)">
+            </div>
+          </div>
+          <div class="error" id="sStep1Err">Iltimos, barcha maydonlarni to'ldiring.</div>
+          <button class="btn-primary" id="sStep1Next">Davom etish →</button>
+        </div>
+
+        <!-- 2-qadam: Sotuvchi ma'lumotlari -->
+        <div class="shop-step" id="sStep2">
+          <p style="font-size:0.82rem;color:rgba(0,0,0,0.5);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Qadam 2 · Sotuvchi ma'lumotlari</p>
+          <div class="input-group"><label>Ism va familiya</label><input class="search-bar" style="margin:0;" id="sFullName" placeholder="Jasurbek Alimov" /></div>
+          <div class="input-group"><label>Telefon raqami</label><input class="search-bar" style="margin:0;" id="sPhone" placeholder="+998 90 123 45 67" /></div>
+          <div class="input-group"><label>Telegram username yoki havola</label><input class="search-bar" style="margin:0;" id="sTelegram" placeholder="@username" /></div>
+          <div class="error" id="sStep2Err">Iltimos, barcha maydonlarni to'ldiring.</div>
+          <button class="btn-primary" id="sStep2Next">Davom etish →</button>
+          <button class="btn-secondary" id="sStep2Back">⬅ Orqaga</button>
+        </div>
+
+        <!-- 3-qadam: To'lov -->
+        <div class="shop-step" id="sStep3">
+          <p style="font-size:0.82rem;color:rgba(0,0,0,0.5);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Qadam 3 · Obuna to'lovi</p>
+          <div class="plan-box">
+            <div><strong>🟢 Yangi sotuvchilar uchun:</strong> 3 oy — oyiga <strong>$2</strong></div>
+            <div style="margin-top:6px;"><strong>📌 3 oydan keyin:</strong> oyiga <strong>$19</strong></div>
+          </div>
+          <p style="font-size:0.8rem;color:rgba(0,0,0,0.45);">To'lov tizimini tanlang:</p>
+          <div class="shop-pay-options">
+            <div class="shop-pay-btn" id="payPayme" onclick="selectShopPay('payme')">💳 Payme</div>
+            <div class="shop-pay-btn" id="payClick" onclick="selectShopPay('click')">💳 Click</div>
+          </div>
+          <div class="error" id="sStep3Err">To'lov tizimini tanlang.</div>
+          <button class="btn-primary" id="sStep3Submit">✅ Ariza yuborish</button>
+          <button class="btn-secondary" id="sStep3Back">⬅ Orqaga</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== DO'KON SAHIFASI ===================== -->
+    <div class="shop-page-overlay" id="shopPageOverlay">
+      <div class="shop-page-inner">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <button class="page-back" id="shopPageBack" style="border:none;cursor:pointer;">← Orqaga</button>
+          <button class="page-back" id="openChatBtn" style="border:none;cursor:pointer;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:white;border-radius:40px;padding:6px 14px;">💬 Chat</button>
+        </div>
+        <div id="shopBannerArea" style="width:100%;height:140px;border-radius:24px;background:linear-gradient(135deg,rgba(167,139,250,0.25),rgba(96,165,250,0.25));margin-bottom:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:2rem;">🏪</div>
+        <div class="shop-info-row">
+          <div class="shop-logo-circle" id="shopLogoArea">UZ</div>
+          <div>
+            <div class="shop-title" id="shopPageName">Do'kon nomi</div>
+            <div class="shop-subtitle" id="shopPageCat">Kategoriya</div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div style="display:flex;gap:8px;margin-top:16px;margin-bottom:8px;flex-wrap:wrap;">
+          <button class="admin-tab active" style="font-size:0.75rem;" onclick="shopTab('products',this)">📦 Mahsulotlar</button>
+          <button class="admin-tab" style="font-size:0.75rem;" onclick="shopTab('reviews',this)">⭐ Sharhlar</button>
+          <button class="admin-tab" style="font-size:0.75rem;" onclick="shopTab('addproduct',this)" id="shopAddProductTab" style="display:none;">➕ Mahsulot qo'sh</button>
+        </div>
+
+        <div id="shopTabProducts" class="shop-products-grid" style="display:grid;"></div>
+
+        <div id="shopTabReviews" style="display:none;margin-top:8px;">
+          <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+            <div style="font-size:0.8rem;color:rgba(0,0,0,0.5);">Reytingingiz:</div>
+            <div id="shopRatingStars" style="font-size:1.1rem;color:#f59e0b;">☆☆☆☆☆</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.5);backdrop-filter:blur(20px);border-radius:20px;padding:14px;margin-bottom:12px;border:1px solid rgba(0,0,0,0.05);">
+            <div style="font-size:0.78rem;color:rgba(0,0,0,0.5);margin-bottom:8px;">Sharh qoldiring:</div>
+            <div style="display:flex;gap:4px;margin-bottom:10px;" id="ratingInput">
+              <span onclick="setRating(1)" style="font-size:1.4rem;cursor:pointer;">☆</span>
+              <span onclick="setRating(2)" style="font-size:1.4rem;cursor:pointer;">☆</span>
+              <span onclick="setRating(3)" style="font-size:1.4rem;cursor:pointer;">☆</span>
+              <span onclick="setRating(4)" style="font-size:1.4rem;cursor:pointer;">☆</span>
+              <span onclick="setRating(5)" style="font-size:1.4rem;cursor:pointer;">☆</span>
+            </div>
+            <input id="reviewText" class="search-bar" style="margin-bottom:8px;" placeholder="Fikringizni yozing..." />
+            <button class="shop-add-product-btn" style="margin-top:4px;" onclick="submitReview()">Sharh yuborish</button>
+          </div>
+          <div id="shopReviewsList"></div>
+        </div>
+
+        <div id="shopTabAddProduct" style="display:none;margin-top:8px;">
+          <div style="background:rgba(255,255,255,0.5);backdrop-filter:blur(20px);border-radius:20px;padding:16px;border:1px solid rgba(0,0,0,0.05);">
+            <div style="margin-bottom:10px;"><label style="font-size:0.72rem;color:rgba(0,0,0,0.45);text-transform:uppercase;">Mahsulot nomi</label><input class="search-bar" style="margin-top:4px;" id="sp-name" placeholder="Nomi..." /></div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <div style="flex:1;"><label style="font-size:0.72rem;color:rgba(0,0,0,0.45);text-transform:uppercase;">Narx ($)</label><input class="search-bar" style="margin-top:4px;" id="sp-price" type="number" placeholder="29.99" /></div>
+              <div style="flex:1;"><label style="font-size:0.72rem;color:rgba(0,0,0,0.45);text-transform:uppercase;">Eski narx</label><input class="search-bar" style="margin-top:4px;" id="sp-old" type="number" placeholder="49.99" /></div>
+            </div>
+            <div style="margin-bottom:10px;"><label style="font-size:0.72rem;color:rgba(0,0,0,0.45);text-transform:uppercase;">Tavsif</label><textarea class="search-bar" style="margin-top:4px;resize:vertical;" id="sp-desc" rows="2" placeholder="Mahsulot haqida..."></textarea></div>
+            <button class="shop-add-product-btn" onclick="sellerAddProduct()">✅ Saytga qo'shish</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== CHAT ===================== -->
+    <div class="chat-overlay" id="chatOverlay">
+      <div class="chat-header">
+        <button class="chat-back" id="chatBackBtn">← Orqaga</button>
+        <div class="chat-title" id="chatTitle">💬 Do'kon bilan chat</div>
+      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chatInput" placeholder="Xabar yozing..." />
+        <button class="chat-send-btn" id="chatSendBtn">Yuborish</button>
+      </div>
+    </div>
+    <script>
+        // ===================== ADMIN: Ctrl+M =====================
+        // Parol oddiy hash (XOR+shift) bilan shifrlangan: OA77
+        function simpleHash(str) {
+            let h = 0;
+            for (let i = 0; i < str.length; i++) {
+                h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+            }
+            return h.toString(16);
+        }
+        const ADMIN_HASH = simpleHash('OA77'); // '2e39791'
+
+        function showAdminPasswordModal() {
+            // Mavjud modal bo'lsa o'chir
+            const old = document.getElementById('adminPassModal');
+            if (old) old.remove();
+
+            const overlay = document.createElement('div');
+            overlay.id = 'adminPassModal';
+            overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:9999;';
+
+            overlay.innerHTML = `
+                <div style="background:#1a1a2e;border:1px solid rgba(167,139,250,0.3);border-radius:28px;padding:28px 24px;max-width:320px;width:90%;text-align:center;">
+                    <div style="font-size:2rem;margin-bottom:8px;">🔐</div>
+                    <div style="color:#e2e2e6;font-size:1.1rem;font-weight:600;margin-bottom:4px;">Admin paneli</div>
+                    <div style="color:rgba(255,255,255,0.4);font-size:0.8rem;margin-bottom:20px;">Parolni kiriting</div>
+                    <input id="adminPassInput" type="password" placeholder="Parol..." style="width:100%;padding:12px 16px;background:rgba(255,255,255,0.07);border:1px solid rgba(167,139,250,0.3);border-radius:14px;color:#e2e2e6;font-size:1rem;outline:none;text-align:center;letter-spacing:0.1em;margin-bottom:12px;" />
+                    <div id="adminPassError" style="color:#ef4444;font-size:0.8rem;margin-bottom:10px;display:none;">❌ Noto'g'ri parol!</div>
+                    <div style="display:flex;gap:8px;">
+                        <button id="adminPassCancel" style="flex:1;padding:11px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;color:rgba(255,255,255,0.5);cursor:pointer;font-size:0.9rem;">Bekor</button>
+                        <button id="adminPassOk" style="flex:1;padding:11px;background:linear-gradient(135deg,#7c3aed,#6d28d9);border:none;border-radius:14px;color:white;font-weight:600;cursor:pointer;font-size:0.9rem;">Kirish</button>
+                    </div>
+                </div>`;
+
+            document.body.appendChild(overlay);
+            const inp = document.getElementById('adminPassInput');
+            const errEl = document.getElementById('adminPassError');
+            inp.focus();
+
+            function tryLogin() {
+                if (simpleHash(inp.value) === ADMIN_HASH) {
+                    overlay.remove();
+                    openAdminPanel();
+                } else {
+                    errEl.style.display = 'block';
+                    inp.value = '';
+                    inp.focus();
+                    setTimeout(() => errEl.style.display = 'none', 2000);
+                }
+            }
+
+            document.getElementById('adminPassOk').addEventListener('click', tryLogin);
+            document.getElementById('adminPassCancel').addEventListener('click', () => overlay.remove());
+            inp.addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); if (e.key === 'Escape') overlay.remove(); });
+            overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'm') {
+                e.preventDefault();
+                showAdminPasswordModal();
+            }
+        });
+
+        // ===================== ADMIN PANEL LOGIC =====================
+        let adminData = {
+            products: JSON.parse(localStorage.getItem('uz_products') || '[]'),
+            sellers: JSON.parse(localStorage.getItem('uz_sellers') || '[]'),
+            applications: JSON.parse(localStorage.getItem('uz_applications') || '[]'),
+            banner: JSON.parse(localStorage.getItem('uz_banner') || '{"title":"Yangi mahsulotlar","sub":"Chegirmalar 50% gacha","img":""}'),
+        };
+
+        async function syncAdminProducts() {
+            if (!BACKEND_URL) return;
+            try {
+                const res = await fetch(BACKEND_URL + '/api/products');
+                if (res.ok) {
+                    const serverProds = await res.json();
+                    adminData.products = serverProds;
+                    localStorage.setItem('uz_products', JSON.stringify(adminData.products));
+                    if (typeof renderAdminDashboard === 'function') renderAdminDashboard();
+                    if (typeof renderAdminProducts === 'function') renderAdminProducts();
+                    if (typeof renderProducts === 'function') renderProducts();
+                }
+            } catch (e) { /* backend unavailable, use local */ }
+        }
+
+        function openAdminPanel() {
+            document.getElementById('adminOverlay').classList.add('open');
+            syncAdminProducts().then(() => {
+                renderAdminDashboard(); renderAdminProducts(); renderAdminSellers(); renderAdminApplications();
+            });
+        }
+        document.getElementById('adminClose').addEventListener('click', () => document.getElementById('adminOverlay').classList.remove('open'));
+
+        document.querySelectorAll('.admin-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const panel = this.closest('.admin-container');
+                panel.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+                panel.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('atab-'+this.dataset.atab).classList.add('active');
+            });
+        });
+
+        function renderAdminDashboard() {
+            const allProds = [...(window.products||[]), ...adminData.products];
+            document.getElementById('stat-products').textContent = allProds.length;
+            document.getElementById('stat-sellers').textContent = adminData.sellers.length;
+            document.getElementById('stat-apps').textContent = adminData.applications.filter(a=>a.status==='pending').length;
+            const rec = document.getElementById('admin-recent-sellers');
+            rec.innerHTML = adminData.sellers.slice(-3).map(s=>`
+                <div class="admin-seller-row">
+                    <div class="admin-seller-avatar">${(s.shopName||'S')[0].toUpperCase()}</div>
+                    <div class="admin-seller-info"><div class="admin-seller-name">${s.shopName}</div><div class="admin-seller-meta">${s.category} · ${s.fullName}</div></div>
+                </div>`).join('') || '<div style="color:rgba(255,255,255,0.3);font-size:0.82rem;">Hali do\'konlar yo\'q</div>';
+        }
+
+        function renderAdminProducts() {
+            const allProds = [...(window.products||[]), ...adminData.products];
+            const list = document.getElementById('admin-products-list');
+            list.innerHTML = allProds.map((p,i)=>`
+                <div class="admin-product-row">
+                    <div class="admin-product-img">${p.img?`<img src="${p.img}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">`:'📦'}</div>
+                    <div class="admin-product-info">
+                        <div class="admin-product-name">${p.name}</div>
+                        <div class="admin-product-meta">${p.category} · $${p.price} <span style="text-decoration:line-through;opacity:0.4;">$${p.oldPrice||''}</span></div>
+                    </div>
+                    <button class="admin-del-btn" onclick="adminDeleteProduct(${p.id})">🗑 O'chirish</button>
+                </div>`).join('') || '<div style="color:rgba(255,255,255,0.3);font-size:0.82rem;">Mahsulotlar yo\'q</div>';
+        }
+
+        async function adminDeleteProduct(id) {
+            if (!confirm('Mahsulotni o\'chirasizmi?')) return;
+            const idx = adminData.products.findIndex(p => p.id === id);
+            if (idx !== -1) {
+                adminData.products.splice(idx, 1);
+                localStorage.setItem('uz_products', JSON.stringify(adminData.products));
+                if (BACKEND_URL) {
+                    try { await fetch(BACKEND_URL + '/api/products/' + id, { method: 'DELETE' }); } catch (e) {}
+                }
+            }
+            renderAdminProducts(); renderAdminDashboard();
+            if (typeof renderProducts==='function') renderProducts();
+        }
+
+        let apImgs=['','','',''];
+        function previewAdminImg(input,idx) {
+            const file=input.files[0]; if(!file)return;
+            const reader=new FileReader();
+            reader.onload=function(e){
+                apImgs[idx]=e.target.result;
+                const slot=document.getElementById('img-slot-'+idx);
+                let img=slot.querySelector('img.preview-img');
+                if(!img){img=document.createElement('img');img.className='preview-img';img.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:2;';slot.appendChild(img);}
+                img.src=e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('ap-submit').addEventListener('click',async function(){
+            const name=document.getElementById('ap-name').value.trim();
+            const price=parseFloat(document.getElementById('ap-price').value);
+            const oldPrice=parseFloat(document.getElementById('ap-oldprice').value);
+            const category=document.getElementById('ap-category').value;
+            if(!name||!price){alert('Nom va narxni kiriting!');return;}
+            const discount=oldPrice?`-${Math.round((1-price/oldPrice)*100)}%`:'';
+            const newProd={id:Date.now(),name,category,price,oldPrice:oldPrice||price,discount,img:apImgs[0],imgs:[...apImgs]};
+            adminData.products.push(newProd);
+            localStorage.setItem('uz_products',JSON.stringify(adminData.products));
+            if (BACKEND_URL) {
+                try { await fetch(BACKEND_URL + '/api/products', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(newProd) }); } catch (e) {}
+            }
+            renderAdminProducts(); if(typeof renderProducts==='function')renderProducts(); renderAdminDashboard();
+            document.getElementById('ap-msg').style.display='block';
+            setTimeout(()=>document.getElementById('ap-msg').style.display='none',3000);
+            ['ap-name','ap-price','ap-oldprice'].forEach(id=>document.getElementById(id).value='');
+            apImgs=['','','',''];
+            [0,1,2,3].forEach(i=>{const s=document.getElementById('img-slot-'+i);const im=s.querySelector('.preview-img');if(im)im.remove();});
+        });
+
+        function renderAdminSellers() {
+            const list=document.getElementById('admin-sellers-list');
+            list.innerHTML=adminData.sellers.map((s,i)=>`
+                <div class="admin-seller-row">
+                    <div class="admin-seller-avatar">${(s.shopName||'S')[0].toUpperCase()}</div>
+                    <div class="admin-seller-info">
+                        <div class="admin-seller-name">${s.shopName} <span style="font-size:0.7rem;color:rgba(255,255,255,0.3);">/${s.subdomain}</span></div>
+                        <div class="admin-seller-meta">${s.fullName} · ${s.phone}</div>
+                    </div>
+                    <button class="admin-toggle-btn ${s.blocked?'blocked-seller':'active-seller'}" onclick="adminToggleSeller(${i})">${s.blocked?'🔴 Bloklangan':'🟢 Faol'}</button>
+                </div>`).join('') || '<div style="color:rgba(255,255,255,0.3);font-size:0.82rem;">Sotuvchilar yo\'q</div>';
+        }
+
+        function adminToggleSeller(i){
+            adminData.sellers[i].blocked=!adminData.sellers[i].blocked;
+            localStorage.setItem('uz_sellers',JSON.stringify(adminData.sellers));
+            renderAdminSellers();
+        }
+
+        function renderAdminApplications(){
+            const list=document.getElementById('admin-applications-list');
+            list.innerHTML=adminData.applications.filter(a=>a.status==='pending').map((a,i)=>`
+                <div class="admin-application-row">
+                    <div class="app-info">🏪 <strong>${a.shopName}</strong> — /${a.subdomain}</div>
+                    <div class="app-meta">👤 ${a.fullName} · 📞 ${a.phone} · ${a.category}</div>
+                    <div class="app-meta">💳 To'lov: ${a.payMethod||'—'}</div>
+                    <div class="app-btns">
+                        <button class="app-accept-btn" onclick="adminAcceptApp(${adminData.applications.indexOf(a)})">✅ Qabul qilish</button>
+                        <button class="app-reject-btn" onclick="adminRejectApp(${adminData.applications.indexOf(a)})">❌ Rad etish</button>
+                    </div>
+                </div>`).join('') || '<div style="color:rgba(255,255,255,0.3);font-size:0.82rem;">Arizalar yo\'q</div>';
+        }
+
+        function adminAcceptApp(i){
+            const app=adminData.applications[i];
+            app.status='accepted';
+            adminData.sellers.push({...app});
+            localStorage.setItem('uz_sellers',JSON.stringify(adminData.sellers));
+            localStorage.setItem('uz_applications',JSON.stringify(adminData.applications));
+            renderAdminSellers(); renderAdminApplications(); renderAdminDashboard();
+            alert(`✅ "${app.shopName}" do'koni tasdiqlandi!`);
+        }
+
+        function adminRejectApp(i){
+            adminData.applications[i].status='rejected';
+            localStorage.setItem('uz_applications',JSON.stringify(adminData.applications));
+            renderAdminApplications();
+        }
+
+        function adminSetBanner(input){
+            const file=input.files[0]; if(!file)return;
+            const reader=new FileReader();
+            reader.onload=function(e){
+                document.getElementById('bannerPreviewImg').src=e.target.result;
+                document.getElementById('bannerPreviewImg').style.display='block';
+                document.getElementById('bannerPreviewText').style.display='none';
+                adminData.banner.img=e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('bannerSaveBtn').addEventListener('click',function(){
+            adminData.banner.title=document.getElementById('bannerTitle').value||adminData.banner.title;
+            adminData.banner.sub=document.getElementById('bannerSub').value||adminData.banner.sub;
+            localStorage.setItem('uz_banner',JSON.stringify(adminData.banner));
+            updateBannerUI();
+            document.getElementById('banner-msg').style.display='block';
+            setTimeout(()=>document.getElementById('banner-msg').style.display='none',3000);
+        });
+
+        function updateBannerUI(){
+            const b=adminData.banner;
+            const bannerEl=document.querySelector('.banner');
+            if(!bannerEl)return;
+            if(b.img){bannerEl.style.backgroundImage=`url(${b.img})`;bannerEl.style.backgroundSize='cover';bannerEl.style.backgroundPosition='center';}
+            const titleEl=bannerEl.querySelector('.title');
+            const subEl=bannerEl.querySelector('.sub');
+            if(titleEl&&b.title)titleEl.textContent=b.title;
+            if(subEl&&b.sub)subEl.textContent=b.sub;
+        }
+
+        // ===================== DOKON YARATISH =====================
+        let shopPayMethod='';
+        let currentShopData={};
+
+        document.getElementById('navShopBtn').addEventListener('click',openShopCreateModal);
+        document.getElementById('shopModalClose').addEventListener('click',()=>document.getElementById('shopCreateModal').classList.remove('open'));
+
+        function openShopCreateModal(){
+            document.getElementById('shopCreateModal').classList.add('open');
+            showShopStep(1);
+        }
+
+        function showShopStep(n){
+            [1,2,3].forEach(i=>{
+                document.getElementById('sStep'+i).classList.toggle('active',i===n);
+                document.getElementById('sDot'+i).classList.toggle('active',i===n);
+                document.getElementById('sDot'+i).classList.toggle('done',i<n);
+            });
+        }
+
+        document.getElementById('sStep1Next').addEventListener('click',function(){
+            const name=document.getElementById('sName').value.trim();
+            const sub=document.getElementById('sSubdomain').value.trim();
+            if(!name||!sub){document.getElementById('sStep1Err').classList.add('show');return;}
+            document.getElementById('sStep1Err').classList.remove('show');
+            currentShopData.shopName=name;
+            currentShopData.subdomain=sub.toLowerCase().replace(/\s/g,'');
+            currentShopData.category=document.getElementById('sCategory').value;
+            showShopStep(2);
+        });
+
+        document.getElementById('sStep2Next').addEventListener('click',function(){
+            const fn=document.getElementById('sFullName').value.trim();
+            const ph=document.getElementById('sPhone').value.trim();
+            if(!fn||!ph){document.getElementById('sStep2Err').classList.add('show');return;}
+            document.getElementById('sStep2Err').classList.remove('show');
+            currentShopData.fullName=fn; currentShopData.phone=ph;
+            currentShopData.telegram=document.getElementById('sTelegram').value.trim();
+            showShopStep(3);
+        });
+
+        document.getElementById('sStep2Back').addEventListener('click',()=>showShopStep(1));
+        document.getElementById('sStep3Back').addEventListener('click',()=>showShopStep(2));
+
+        function selectShopPay(method){
+            shopPayMethod=method;
+            document.getElementById('payPayme').classList.toggle('selected',method==='payme');
+            document.getElementById('payClick').classList.toggle('selected',method==='click');
+        }
+
+        document.getElementById('sStep3Submit').addEventListener('click',function(){
+            if(!shopPayMethod){document.getElementById('sStep3Err').classList.add('show');return;}
+            document.getElementById('sStep3Err').classList.remove('show');
+            const app={...currentShopData,payMethod:shopPayMethod,status:'pending',id:Date.now()};
+            adminData.applications.push(app);
+            localStorage.setItem('uz_applications',JSON.stringify(adminData.applications));
+            document.getElementById('shopCreateModal').classList.remove('open');
+            alert(`✅ Ariza yuborildi!\n\nAdmin tasdiqlashidan so'ng do'koningiz: uzunited.uz/${app.subdomain} manzilida ochiladi.`);
+            currentShopData={}; shopPayMethod=''; showShopStep(1);
+        });
+
+        function previewShopImg(input,slotId){
+            const file=input.files[0]; if(!file)return;
+            const reader=new FileReader();
+            reader.onload=function(e){
+                const slot=document.getElementById(slotId);
+                let img=slot.querySelector('img.prev-img');
+                if(!img){img=document.createElement('img');img.className='prev-img';img.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;border-radius:50%;z-index:2;';slot.appendChild(img);}
+                img.src=e.target.result; currentShopData.logo=e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function previewShopBanner(input){
+            const file=input.files[0]; if(!file)return;
+            const reader=new FileReader();
+            reader.onload=function(e){
+                const slot=document.getElementById('sBannerSlot');
+                slot.style.cssText+='background-image:url('+e.target.result+');background-size:cover;background-position:center;';
+                slot.innerHTML='';
+                currentShopData.bannerImg=e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ===================== DO'KON SAHIFASI =====================
+        let currentShopView=null;
+        let shopReviews={};
+        let userRating=0;
+
+        function openShopPage(seller){
+            currentShopView=seller;
+            document.getElementById('shopPageName').textContent=seller.shopName;
+            document.getElementById('shopPageCat').textContent=seller.category;
+            document.getElementById('shopPageOverlay').classList.add('open');
+            const logoEl=document.getElementById('shopLogoArea');
+            if(seller.logo){logoEl.style.backgroundImage=`url(${seller.logo})`;logoEl.style.backgroundSize='cover';logoEl.textContent='';}
+            else{logoEl.textContent=(seller.shopName||'S')[0].toUpperCase();}
+            const bannerEl=document.getElementById('shopBannerArea');
+            if(seller.bannerImg){bannerEl.style.backgroundImage=`url(${seller.bannerImg})`;bannerEl.style.backgroundSize='cover';bannerEl.textContent='';}
+            renderShopProducts(); renderShopReviews();
+            shopTab('products', document.querySelector('.shop-page-inner .admin-tab'));
+        }
+
+        document.getElementById('shopPageBack').addEventListener('click',()=>document.getElementById('shopPageOverlay').classList.remove('open'));
+
+        function shopTab(tab,el){
+            document.querySelectorAll('.shop-page-inner .admin-tab').forEach(t=>t.classList.remove('active'));
+            if(el)el.classList.add('active');
+            document.getElementById('shopTabProducts').style.display=tab==='products'?'grid':'none';
+            document.getElementById('shopTabReviews').style.display=tab==='reviews'?'block':'none';
+            document.getElementById('shopTabAddProduct').style.display=tab==='addproduct'?'block':'none';
+        }
+
+        function renderShopProducts(){
+            if(!currentShopView)return;
+            const shopProds=adminData.products.filter(p=>p.sellerId===currentShopView.id);
+            const grid=document.getElementById('shopTabProducts');
+            grid.innerHTML=shopProds.length?shopProds.map(p=>`
+                <div class="product-card">
+                    <div class="product-image" style="${p.img?'background:url('+p.img+') center/cover;':''}">${!p.img?'<svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/></svg>':''}</div>
+                    <div class="product-info"><div class="product-name">${p.name}</div><div class="product-price-row"><span class="product-price">$${p.price}</span><span class="product-old-price">$${p.oldPrice}</span></div></div>
+                </div>`).join(''):'<div style="grid-column:1/-1;text-align:center;color:rgba(0,0,0,0.4);padding:30px 0;">Mahsulotlar yo\'q</div>';
+        }
+
+        async function sellerAddProduct(){
+            if(!currentShopView)return;
+            const name=document.getElementById('sp-name').value.trim();
+            const price=parseFloat(document.getElementById('sp-price').value);
+            const old=parseFloat(document.getElementById('sp-old').value);
+            if(!name||!price){alert('Nom va narxni kiriting!');return;}
+            const p={id:Date.now(),name,price,oldPrice:old||price,discount:old?`-${Math.round((1-price/old)*100)}%`:'',category:currentShopView.category,sellerId:currentShopView.id};
+            adminData.products.push(p);
+            localStorage.setItem('uz_products',JSON.stringify(adminData.products));
+            if (BACKEND_URL) {
+                try { await fetch(BACKEND_URL + '/api/products', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(p) }); } catch (e) {}
+            }
+            renderShopProducts(); if(typeof renderProducts==='function')renderProducts();
+            ['sp-name','sp-price','sp-old','sp-desc'].forEach(id=>document.getElementById(id).value='');
+            alert('✅ Mahsulot qo\'shildi!');
+        }
+
+        function renderShopReviews(){
+            if(!currentShopView)return;
+            const revs=shopReviews[currentShopView.id]||[];
+            const avg=revs.length?(revs.reduce((s,r)=>s+r.rating,0)/revs.length).toFixed(1):'0';
+            document.getElementById('shopRatingStars').textContent='★'.repeat(Math.round(avg))+'☆'.repeat(5-Math.round(avg))+` (${avg})`;
+            document.getElementById('shopReviewsList').innerHTML=revs.map(r=>`
+                <div class="review-card">
+                    <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+                    <div class="review-text">${r.text}</div>
+                    <div class="review-author">— ${r.author} · ${r.date}</div>
+                </div>`).join('')||'<div style="color:rgba(0,0,0,0.4);font-size:0.85rem;text-align:center;padding:20px 0;">Hali sharhlar yo\'q</div>';
+        }
+
+        function setRating(n){
+            userRating=n;
+            document.querySelectorAll('#ratingInput span').forEach((s,i)=>s.textContent=i<n?'★':'☆');
+        }
+
+        function submitReview(){
+            if(!currentShopView)return;
+            const text=document.getElementById('reviewText').value.trim();
+            if(!text||!userRating){alert('Reyting va sharh kiriting!');return;}
+            if(!shopReviews[currentShopView.id])shopReviews[currentShopView.id]=[];
+            const name=(userProfile&&userProfile.firstName)?userProfile.firstName:'Foydalanuvchi';
+            shopReviews[currentShopView.id].push({rating:userRating,text,author:name,date:new Date().toLocaleDateString('uz-UZ')});
+            renderShopReviews();
+            document.getElementById('reviewText').value=''; userRating=0;
+            document.querySelectorAll('#ratingInput span').forEach(s=>s.textContent='☆');
+        }
+
+        // ===================== CHAT =====================
+        let chatMessages={};
+        let chatPartner='';
+
+        document.getElementById('openChatBtn').addEventListener('click',openChat);
+        document.getElementById('chatBackBtn').addEventListener('click',()=>document.getElementById('chatOverlay').classList.remove('open'));
+
+        function openChat(){
+            if(!currentShopView)return;
+            chatPartner=currentShopView.shopName;
+            document.getElementById('chatTitle').textContent=`💬 ${chatPartner}`;
+            document.getElementById('chatOverlay').classList.add('open');
+            renderChatMessages();
+        }
+
+        function renderChatMessages(){
+            const msgs=chatMessages[chatPartner]||[];
+            const container=document.getElementById('chatMessages');
+            container.innerHTML=msgs.map(m=>`<div class="chat-msg ${m.mine?'mine':'theirs'}">${m.text}</div>`).join('');
+            if(!msgs.length)container.innerHTML=`<div style="text-align:center;color:rgba(0,0,0,0.3);padding:40px 0;font-size:0.85rem;">${chatPartner||'Do\'kon'} bilan suhbat boshlang</div>`;
+            container.scrollTop=container.scrollHeight;
+        }
+
+        document.getElementById('chatSendBtn').addEventListener('click',sendChat);
+        document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+
+        function sendChat(){
+            const text=document.getElementById('chatInput').value.trim();
+            if(!text)return;
+            if(!chatMessages[chatPartner])chatMessages[chatPartner]=[];
+            chatMessages[chatPartner].push({text,mine:true});
+            document.getElementById('chatInput').value='';
+            renderChatMessages();
+            setTimeout(()=>{
+                chatMessages[chatPartner].push({text:'✅ Xabaringiz qabul qilindi. Tez orada javob beramiz!',mine:false});
+                renderChatMessages();
+            },1000);
+        }
+
+        // ===================== KONFIGURATSIYA =====================
+        const BACKEND_URL = ''; // Backend manzili. Bo'sh bo'lsa localStorage ishlatiladi
+        const PAYME_MERCHANT_ID = '587f72c72cac0d162c722ae2';
+        // Click parametrlari (sizning ma'lumotlaringiz)
+        const CLICK_SERVICE_ID = '36';
+        const CLICK_MERCHANT_ID = '46';
+        const CLICK_CARD_TYPE = 'uzcard'; // yoki 'humo'
+
+        let userProfile = null;
+        let cart = [];
+        let pendingBuyProductId = null;
+
+        // ===================== MAHSULOTLAR =====================
+        const products = [
+            { id: 1, name: 'Classic Tee', category: 'Kiyimlar', price: 29.99, oldPrice: 49.99, discount: '-40%' },
+            { id: 2, name: 'Air Runner', category: 'Oyoq kiyimlari', price: 89.00, oldPrice: 129.00, discount: '-31%' },
+            { id: 3, name: 'Studio Buds', category: 'Elektronika', price: 49.99, oldPrice: 79.99, discount: '-38%' },
+            { id: 4, name: 'Urban Pack', category: 'Aksessuarlar', price: 59.90, oldPrice: 89.90, discount: '-33%' },
+            { id: 5, name: 'iPhone 15', category: 'Mobil telefonlar', price: 999.99, oldPrice: 1199.99, discount: '-17%' },
+            { id: 6, name: 'MacBook Pro', category: 'Kompyuterlar', price: 1999.99, oldPrice: 2299.99, discount: '-13%' },
+            { id: 7, name: 'Apple Watch', category: 'Elektronika', price: 399.99, oldPrice: 499.99, discount: '-20%' },
+        ];
+
+        // ===================== PROFIL (LOCALSTORAGE) =====================
+        function loadProfile() {
+            const saved = localStorage.getItem('uzunited_profile');
+            if (saved) {
+                try { userProfile = JSON.parse(saved); return true; } catch (e) { return false; }
+            }
+            return false;
+        }
+
+        function saveProfile(data) {
+            userProfile = data;
+            localStorage.setItem('uzunited_profile', JSON.stringify(data));
+            renderProfile();
+        }
+
+        function renderProfile() {
+            const container = document.getElementById('profileContent');
+            if (!userProfile) {
+                container.innerHTML = `
+                    <div style="text-align:center; padding:40px 0; color:rgba(0,0,0,0.4);">
+                        <p>Profil ma'lumotlari topilmadi.</p>
+                        <button class="btn-primary" style="margin-top:16px;" id="createProfileBtn">Profil yaratish</button>
+                    </div>
+                `;
+                document.getElementById('createProfileBtn')?.addEventListener('click', openProfileModal);
+                return;
+            }
+            const p = userProfile;
+            container.innerHTML = `
+                <div class="profile-card">
+                    <div class="avatar">
+                        <svg viewBox="0 0 60 60" fill="none"><circle cx="30" cy="30" r="28" fill="rgba(167,139,250,0.15)" stroke="rgba(167,139,250,0.3)" stroke-width="2"/><text x="30" y="38" font-size="28" text-anchor="middle" fill="#7c3aed">UZ</text></svg>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name">${p.firstName || ''} ${p.lastName || ''}</div>
+                        <div class="user-status">${p.email || ''}</div>
+                        <div class="user-balance">📞 ${p.phone || ''} | 📱 ${p.telegram || ''}</div>
+                    </div>
+                </div>
+                <div style="background:rgba(255,255,255,0.4); backdrop-filter:blur(30px); border-radius:34px; padding:16px 18px; border:1px solid rgba(0,0,0,0.04);">
+                    <div style="font-size:0.85rem; color:rgba(0,0,0,0.6);">
+                        <span>📍 ${p.location || "Joylashuv ko'rsatilmagan"}</span>
+                    </div>
+                    <div style="margin-top:8px; font-size:0.8rem; color:rgba(0,0,0,0.5);">
+                        <span>🤖 Telegram: ${p.telegram || '—'}</span>
+                    </div>
+                </div>
+                <div class="profile-menu">
+                    <div class="menu-item" id="editProfileBtn"><span>✏️ Profilni tahrirlash</span><span class="arrow">›</span></div>
+                    <div class="menu-item logout" id="logoutBtn"><span>🚪 Chiqish</span></div>
+                </div>
+            `;
+            document.getElementById('editProfileBtn')?.addEventListener('click', openProfileModal);
+            document.getElementById('logoutBtn')?.addEventListener('click', function() {
+          if (confirm(`Profil ma'lumotlari o'chirilsinmi?`)) {
+                    localStorage.removeItem('uzunited_profile');
+                    userProfile = null;
+                    renderProfile();
+                }
+            });
+        }
+
+        // ===================== MODAL =====================
+        const modal = document.getElementById('profileModal');
+        const modalClose = document.getElementById('modalClose');
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3'); // delivery (was step4)
+        const stepDot1 = document.getElementById('stepDot1');
+        const stepDot2 = document.getElementById('stepDot2');
+        const stepDot3 = document.getElementById('stepDot3');
+
+        const step1Next = document.getElementById('step1Next');
+        const step2Back = document.getElementById('step2Back');
+        const step2Next = document.getElementById('step2Next');
+        const step3Back = document.getElementById('step4Back'); // delivery back
+        const step4Submit = document.getElementById('step4Submit'); // delivery submit (id unchanged)
+
+        const step1Error = document.getElementById('step1Error');
+        const step2Error = document.getElementById('step2Error');
+        const step4Error = document.getElementById('step4Error'); // delivery error (id unchanged)
+
+        const regEmail = document.getElementById('regEmail');
+        const regPassword = document.getElementById('regPassword');
+        const regFirstName = document.getElementById('regFirstName');
+        const regLastName = document.getElementById('regLastName');
+        const regPhone = document.getElementById('regPhone');
+        const regTelegram = document.getElementById('regTelegram');
+        const regTelegramId = document.getElementById('regTelegramId');
+        const regLocation = document.getElementById('regLocation');
+        const locationStatus = document.getElementById('locationStatus');
+        const telegramStatus = document.getElementById('telegramStatus');
+
+        function openProfileModal() {
+            if (userProfile) {
+                regEmail.value = userProfile.email || '';
+                regPassword.value = userProfile.password || '';
+                regFirstName.value = userProfile.firstName || '';
+                regLastName.value = userProfile.lastName || '';
+                regPhone.value = userProfile.phone || '';
+                regTelegram.value = userProfile.telegram || '';
+                regTelegramId.value = userProfile.telegramId || '7786233288';
+                regLocation.value = userProfile.location || '';
+            } else {
+                regEmail.value = '';
+                regPassword.value = '';
+                regFirstName.value = '';
+                regLastName.value = '';
+                regPhone.value = '';
+                regTelegram.value = '';
+                regTelegramId.value = '7786233288';
+                regLocation.value = '';
+            }
+            modal.classList.add('open');
+            goToStep(1);
+        }
+
+        function closeProfileModal() { modal.classList.remove('open'); }
+
+        modalClose.addEventListener('click', closeProfileModal);
+        modal.addEventListener('click', function(e) { if (e.target === modal) closeProfileModal(); });
+
+        function goToStep(n) {
+            [step1, step2, step3].forEach(el => el.classList.remove('active'));
+            [stepDot1, stepDot2, stepDot3].forEach(el => el.className = 'step-dot');
+            if (n === 1) {
+                step1.classList.add('active');
+                stepDot1.className = 'step-dot active';
+            } else if (n === 2) {
+                step2.classList.add('active');
+                stepDot1.className = 'step-dot done';
+                stepDot2.className = 'step-dot active';
+            } else if (n === 3) {
+                step3.classList.add('active');
+                stepDot1.className = 'step-dot done';
+                stepDot2.className = 'step-dot done';
+                stepDot3.className = 'step-dot active';
+            }
+            step1Error.classList.remove('show');
+            step2Error.classList.remove('show');
+            step4Error.classList.remove('show');
+            telegramStatus.classList.remove('show');
+        }
+
+        step1Next.addEventListener('click', function() {
+            const email = regEmail.value.trim();
+            const pass = regPassword.value.trim();
+            if (!email || !pass || pass.length < 6) { step1Error.classList.add('show'); return; }
+            step1Error.classList.remove('show');
+            goToStep(2);
+        });
+
+        step2Back.addEventListener('click', () => goToStep(1));
+        step2Next.addEventListener('click', function() {
+            const fn = regFirstName.value.trim();
+            const ln = regLastName.value.trim();
+            const ph = regPhone.value.trim();
+            const tg = regTelegram.value.trim();
+            const tgId = regTelegramId.value.trim();
+            const loc = regLocation.value.trim();
+            if (!fn || !ln || !ph || !tg || !tgId || !loc) { step2Error.classList.add('show'); return; }
+            step2Error.classList.remove('show');
+            goToStep(3); // yetkazib berish (karta yo'q)
+        });
+
+        step3Back.addEventListener('click', () => goToStep(2));
+
+        document.getElementById('getLocationBtn').addEventListener('click', function() {
+            if (!navigator.geolocation) { locationStatus.textContent = '⚠️ Qo‘llab-quvvatlanmaydi. Qo‘lda yozing.'; return; }
+            locationStatus.textContent = '⏳ Aniqlanmoqda...';
+            navigator.geolocation.getCurrentPosition(
+                function(pos) {
+                    const loc = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+                    regLocation.value = loc;
+                    locationStatus.textContent = `✅ ${loc}`;
+                },
+                function() {
+                    locationStatus.textContent = '⚠️ Aniqlanmadi. Qo‘lda yozing.';
+                }
+            );
+        });
+
+        // ===================== SAVAT =====================
+        function updateCartUI() {
+            const cartCount = document.getElementById('cartCount');
+            const cartItemsList = document.getElementById('cartItemsList');
+            const cartFooter = document.getElementById('cartFooter');
+            const cartTotalPrice = document.getElementById('cartTotalPrice');
+            const totalItems = cart.reduce((s, i) => s + i.quantity, 0);
+            cartCount.textContent = totalItems;
+            if (cart.length === 0) {
+                cartItemsList.innerHTML = `<div class="cart-empty">Savat bo'sh</div>`;
+                cartFooter.style.display = 'none';
+                return;
+            }
+            cartFooter.style.display = 'block';
+            let html = '',
+                total = 0;
+            cart.forEach(item => {
+                const product = findProductById(item.id);
+                if (!product) return;
+                const itemTotal = product.price * item.quantity;
+                total += itemTotal;
+                html += `
+                    <div class="cart-item">
+                        <div class="cart-item-image">
+                            <svg viewBox="0 0 60 60" fill="none"><rect x="2" y="2" width="56" height="56" rx="16" fill="rgba(167,139,250,0.1)" stroke="rgba(167,139,250,0.1)" stroke-width="1"/><text x="30" y="40" font-size="28" font-weight="300" fill="rgba(167,139,250,0.4)" text-anchor="middle" letter-spacing="2">UZ</text></svg>
+                        </div>
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${product.name} × ${item.quantity}</div>
+                            <div class="cart-item-price">$${itemTotal.toFixed(2)}</div>
+                        </div>
+                        <button class="cart-item-remove" data-id="${item.id}">X</button>
+                    </div>
+                `;
+            });
+            cartItemsList.innerHTML = html;
+            cartTotalPrice.textContent = `$${total.toFixed(2)}`;
+            document.querySelectorAll('.cart-item-remove').forEach(btn => btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const id = parseInt(this.dataset.id);
+                removeFromCart(id);
+            }));
+        }
+
+        function addToCart(id) {
+            const existing = cart.find(item => item.id === id);
+            if (existing) existing.quantity += 1;
+            else cart.push({ id, quantity: 1 });
+            updateCartUI();
+        }
+
+        function removeFromCart(id) {
+            const idx = cart.findIndex(item => item.id === id);
+            if (idx !== -1) {
+                if (cart[idx].quantity > 1) cart[idx].quantity -= 1;
+                else cart.splice(idx, 1);
+            }
+            updateCartUI();
+        }
+
+        // ===================== TO'LOV FUNKSIYALARI =====================
+        // Payme
+        async function startPaymePayment(profile, items, total) {
+            try {
+                const orderId = Date.now().toString();
+                const amountInUzs = Math.round(total * 12500);
+                const response = await fetch(`${BACKEND_URL}/api/create-payment`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        orderId,
+                        amount: amountInUzs,
+                        profile,
+                        cartItems: items,
+                        returnUrl: window.location.origin + '/payment-callback'
+                    })
+                });
+                if (!response.ok) throw new Error('Server javob bermadi');
+                const data = await response.json();
+                if (data.success) { window.location.href = data.paymentUrl; } else throw new Error(data.error);
+            } catch (error) {
+                // Simulyatsiya
+                alert(`🛒 SIMULYATSIYA (Payme): Xarid amalga oshirildi!\n\n👤 ${profile.firstName} ${profile.lastName}\n📦 ${items.map(i => i.name + ' × ' + i.quantity).join(', ')}\n💰 $${total.toFixed(2)} (≈ ${Math.round(total*12500)} so‘m)`);
+                if (profile.telegramId) alert(`📨 Telegram xabar yuborildi (simulyatsiya): @${profile.telegram}`);
+                if (pendingBuyProductId === null) { cart = [];
+                    updateCartUI();
+                    closeAllPages(); }
+            }
+        }
+
+        // Click – to'g'ridan-to'g'ri P2P havola
+        function startClickPayment(amountUsd) {
+            const amountUzs = Math.round((amountUsd || 0) * 12500);
+            const url = 'https://my.click.uz/clickp2p/BF73F09894805E2F587D34B45FCEF94D39C996CFFD0A98B2ACA9CEE1CB6FD295';
+            // Summani clipboardga ko'chirish
+            navigator.clipboard.writeText(amountUzs.toString()).catch(() => {});
+            // Havolani ochish
+            window.open(url, '_blank');
+            // Eslatma
+            setTimeout(() => alert(`💰 Click uchun summa: ${amountUzs.toLocaleString()} so'm\n\n📋 Summa clipboardga ko'chirildi, shunchaki joylashtiring (Paste).`), 500);
+        }
+
+        let pendingPaymentMethod = null;
+
+        // ===================== ASOSIY XARID FUNKSIYASI =====================
+        function purchase(profile, items, total, method) {
+            if (!profile.location || !profile.location.trim() || !profile.phone || !profile.phone.trim() || !profile.firstName || !profile.firstName.trim() || !profile.lastName || !profile.lastName.trim()) {
+                let msg = '❌ Toʻlovni boshlash uchun quyidagi maʼlumotlarni toʻldiring:\n';
+                if (!profile.firstName || !profile.firstName.trim()) msg += '\n• Ism (First Name)';
+                if (!profile.lastName || !profile.lastName.trim()) msg += '\n• Familiya (Last Name)';
+                if (!profile.phone || !profile.phone.trim()) msg += '\n• Telefon raqam';
+                if (!profile.location || !profile.location.trim()) msg += '\n• Joylashuv (Manzil)';
+                alert(msg);
+                openProfileModal();
+                return;
+            }
+            if (method === 'payme') {
+                startPaymePayment(profile, items, total);
+            } else if (method === 'click') {
+                startClickPayment();
+            }
+        }
+
+        // ===================== MAHSULOTLARNI RENDER =====================
+        function findProductById(id) {
+            return products.find(p => p.id === id) || (adminData.products||[]).find(p => p.id === id);
+        }
+
+        function renderProducts(filterCategory = null) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            const allProds = [...products, ...(adminData ? adminData.products : [])];
+            let filtered = allProds;
+            if (filterCategory) filtered = allProds.filter(p => p.category === filterCategory);
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:rgba(0,0,0,0.4); padding:20px;">Bu kategoriyada mahsulot yo'q</div>`;
+                return;
+            }
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.dataset.name = p.name.toLowerCase();
+                const imgContent = p.img ? `<img src="${p.img}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />` : `<svg viewBox="0 0 60 60" fill="none"><defs><linearGradient id="prodGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a78bfa" /><stop offset="100%" stop-color="#60a5fa" /></linearGradient></defs>
+                        <rect x="2" y="2" width="56" height="56" rx="16" fill="url(#prodGrad)" opacity="0.1" stroke="rgba(0,0,0,0.03)" stroke-width="1"/>
+                        <rect x="12" y="12" width="36" height="36" rx="8" fill="url(#prodGrad)" opacity="0.2"/>
+                        <circle cx="30" cy="30" r="10" fill="url(#prodGrad)" opacity="0.4"/>
+                        <path d="M22 30 L28 36 L38 26" stroke="rgba(255,255,255,0.4)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </svg>`;
+                card.innerHTML = `
+                    <div class="product-image">${imgContent}</div>
+                    <div class="product-info">
+                        <div class="product-name">${p.name}</div>
+                        <div class="product-price-row">
+                            <span class="product-price">$${p.price.toFixed(2)}</span>
+                            <span class="product-old-price">$${(p.oldPrice||p.price).toFixed(2)}</span>
+                            <span class="product-discount">${p.discount||''}</span>
+                        </div>
+                        <div class="product-actions">
+                            <button class="btn-buy-payme" data-id="${p.id}">💳 Payme</button>
+                            <button class="btn-buy-click" data-id="${p.id}">💳 Click</button>
+                            <button class="btn-cart" data-id="${p.id}">Savatga</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Payme
+            document.querySelectorAll('.btn-buy-payme').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = parseInt(this.dataset.id);
+                    const product = findProductById(id);
+                    if (!product) return;
+                    const profile = loadProfile() ? userProfile : null;
+                    if (!profile) { pendingBuyProductId = id;
+                        pendingPaymentMethod = 'payme';
+                        openProfileModal(); return; }
+                    pendingBuyProductId = id;
+                    pendingPaymentMethod = 'payme';
+                    const items = [{ name: product.name, quantity: 1 }];
+                    purchase(profile, items, product.price, 'payme');
+                });
+            });
+            // Click
+            document.querySelectorAll('.btn-buy-click').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = parseInt(this.dataset.id);
+                    const product = findProductById(id);
+                    startClickPayment(product ? product.price : 0);
+                });
+            });
+            // Savatga
+            document.querySelectorAll('.btn-cart').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = parseInt(this.dataset.id);
+                    addToCart(id);
+                    this.textContent = '✅';
+                    setTimeout(() => { this.textContent = 'Savatga'; }, 1000);
+                });
+            });
+        }
+
+        // ===================== SAHIFALARNI BOSHQARISH =====================
+        const mainContent = document.getElementById('mainContent');
+        const cartPage = document.getElementById('cartPage');
+        const categoriesPage = document.getElementById('categoriesPage');
+        const profilePage = document.getElementById('profilePage');
+        const cartBack = document.getElementById('cartBack');
+        const categoriesBack = document.getElementById('categoriesBack');
+        const profileBack = document.getElementById('profileBack');
+        const cartBadgeBtn = document.getElementById('cartBadgeBtn');
+
+        function openPage(pageId) {
+            [mainContent, cartPage, categoriesPage, profilePage].forEach(p => p.classList.remove('active'));
+            [mainContent, cartPage, categoriesPage, profilePage].forEach(p => p.classList.add('hidden'));
+            if (pageId === 'main') {
+                mainContent.classList.remove('hidden');
+                mainContent.style.opacity = '1';
+            } else {
+                document.getElementById(pageId).classList.add('active');
+                document.getElementById(pageId).classList.remove('hidden');
+            }
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            const map = { main: 'home', cartPage: 'cart', categoriesPage: 'categories', profilePage: 'profile' };
+            const sec = map[pageId] || 'home';
+            document.querySelector(`[data-section="${sec}"]`)?.classList.add('active');
+            if (pageId === 'profilePage') renderProfile();
+        }
+
+        function openCartPage() { openPage('cartPage');
+            updateCartUI(); }
+
+        function openCategoriesPage() { openPage('categoriesPage');
+            renderCategories(); }
+
+        function openProfilePage() { openPage('profilePage'); }
+
+        function closeAllPages() {
+            [mainContent, cartPage, categoriesPage, profilePage].forEach(p => {
+                p.classList.remove('active');
+                p.classList.remove('hidden');
+            });
+            mainContent.classList.remove('hidden');
+            mainContent.style.opacity = '1';
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelector('[data-section="home"]').classList.add('active');
+        }
+
+        cartBadgeBtn.addEventListener('click', openCartPage);
+        document.querySelector('[data-section="cart"]').addEventListener('click', openCartPage);
+        cartBack.addEventListener('click', closeAllPages);
+
+        document.querySelector('[data-section="categories"]').addEventListener('click', openCategoriesPage);
+        categoriesBack.addEventListener('click', closeAllPages);
+
+        document.querySelector('[data-section="profile"]').addEventListener('click', openProfilePage);
+        profileBack.addEventListener('click', closeAllPages);
+
+        // Savatdan xarid – Payme
+        document.getElementById('cartCheckoutPayme').addEventListener('click', function() {
+            if (cart.length === 0) return;
+            const profile = loadProfile() ? userProfile : null;
+            if (!profile) { pendingBuyProductId = null;
+                pendingPaymentMethod = 'payme';
+                openProfileModal(); return; }
+            pendingBuyProductId = null;
+            pendingPaymentMethod = 'payme';
+            const total = cart.reduce((s, item) => {
+                const p = findProductById(item.id);
+                return s + (p ? p.price * item.quantity : 0);
+            }, 0);
+            const items = cart.map(item => {
+                const p = findProductById(item.id);
+                return p ? { name: p.name, quantity: item.quantity } : null;
+            }).filter(Boolean);
+            purchase(profile, items, total, 'payme');
+        });
+
+        // Savatdan xarid – Click
+        document.getElementById('cartCheckoutClick').addEventListener('click', function() {
+            const total = cart.reduce((s, item) => {
+                const p = findProductById(item.id);
+                return s + (p ? p.price * item.quantity : 0);
+            }, 0);
+            startClickPayment(total);
+        });
+
+        // ===================== 4-QADAM (modal) =====================
+        step4Submit.addEventListener('click', function() {
+            const profileData = {
+                email: regEmail.value.trim(),
+                password: regPassword.value.trim(),
+                firstName: regFirstName.value.trim(),
+                lastName: regLastName.value.trim(),
+                phone: regPhone.value.trim(),
+                telegram: regTelegram.value.trim(),
+                telegramId: regTelegramId.value.trim(),
+                location: regLocation.value.trim()
+            };
+            saveProfile(profileData);
+            closeProfileModal();
+
+            let items = [];
+            let total = 0;
+            if (pendingBuyProductId !== null) {
+                const product = findProductById(pendingBuyProductId);
+                if (product) { items = [{ name: product.name, quantity: 1 }];
+                    total = product.price; }
+                pendingBuyProductId = null;
+            } else {
+                items = cart.map(item => {
+                    const p = findProductById(item.id);
+                    return p ? { name: p.name, quantity: item.quantity } : null;
+                }).filter(Boolean);
+                total = cart.reduce((s, item) => {
+                    const p = findProductById(item.id);
+                    return s + (p ? p.price * item.quantity : 0);
+                }, 0);
+            }
+            if (items.length > 0 && total > 0) {
+                const method = pendingPaymentMethod || 'payme';
+                pendingPaymentMethod = null;
+                if (method === 'payme') {
+                    purchase(profileData, items, total, 'payme');
+                } else {
+                    startClickPayment(total);
+                }
+            }
+        });
+
+        // ===================== KATEGORIYALAR =====================
+        const categories = [
+            { name: 'Mobil telefonlar', icon: '📱' },
+            { name: 'Kompyuterlar', icon: '💻' },
+            { name: 'Elektronika', icon: '🎧' },
+            { name: 'Maishiy texnika', icon: '🧹' },
+            { name: 'Uyni obodonlashtirish', icon: '🛋️' },
+            { name: 'Xavfsizlik va himoya', icon: '🔒' },
+            { name: 'Avtomobillar va mototsikllar', icon: '🚗' },
+            { name: 'Uy, bog\' va ofis', icon: '🏡' },
+            { name: 'Mebel', icon: '🪑' },
+            { name: 'Kiyimlar', icon: '👕' },
+            { name: 'Oyoq kiyimlari', icon: '👟' },
+            { name: 'Aksessuarlar', icon: '💍' },
+            { name: 'Sport va ko\'ngilochar', icon: '⚽' },
+        ];
+
+        function renderCategories(filter = '') {
+            const grid = document.getElementById('categoriesGrid');
+            grid.innerHTML = '';
+            const filtered = categories.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()));
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:rgba(0,0,0,0.4); padding:20px;">Kategoriya topilmadi</div>';
+                return;
+            }
+            filtered.forEach(cat => {
+                const div = document.createElement('div');
+                div.className = 'category-item';
+                div.innerHTML = `<span class="cat-icon">${cat.icon}</span><span class="cat-name">${cat.name}</span>`;
+                div.addEventListener('click', () => {
+                    closeAllPages();
+                    renderProducts(cat.name);
+                    document.getElementById('searchInput').value = cat.name;
+                    document.getElementById('searchInput').dispatchEvent(new Event('input'));
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    document.querySelector('[data-section="home"]').classList.add('active');
+                });
+                grid.appendChild(div);
+            });
+        }
+        document.getElementById('categoriesSearch').addEventListener('input', function() {
+            renderCategories(this.value);
+        });
+
+        // ===================== QIDIRUV =====================
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.style.display = card.dataset.name.includes(query) ? '' : 'none';
+            });
+        });
+
+        // ===================== NAVIGATSIYA =====================
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const section = this.dataset.section;
+                if (section === 'home') closeAllPages();
+                else if (section === 'cart') openCartPage();
+                else if (section === 'categories') openCategoriesPage();
+                else if (section === 'profile') openProfilePage();
+            });
+        });
+
+        // ===================== SPLASH =====================
+        const splashText = 'UZUNITED';
+        let splashIdx = 0;
+        const splashTitle = document.getElementById('splash-title');
+        const splashCursor = document.getElementById('cursor');
+        const splashSub = document.getElementById('splash-subtitle');
+        const splashOverlay = document.getElementById('splash');
+        const choiceCont = document.getElementById('choiceContainer');
+
+        const splashInterval = setInterval(() => {
+            if (splashIdx < splashText.length) {
+                splashTitle.textContent += splashText.charAt(splashIdx);
+                splashIdx++;
+            } else {
+                clearInterval(splashInterval);
+                splashCursor.style.display = 'none';
+                splashSub.style.opacity = '1';
+                setTimeout(() => { choiceCont.classList.add('show'); }, 800);
+            }
+        }, 130);
+
+        document.getElementById('desktopBtn').addEventListener('click', () => {
+            document.getElementById('root').classList.add('desktop-mode');
+            document.body.classList.add('desktop-mode');
+            splashOverlay.classList.add('hide');
+            document.getElementById('mainContent').style.opacity = '1';
+        });
+        document.getElementById('mobileBtn').addEventListener('click', () => {
+            document.getElementById('root').classList.remove('desktop-mode');
+            document.body.classList.remove('desktop-mode');
+            splashOverlay.classList.add('hide');
+            document.getElementById('mainContent').style.opacity = '1';
+        });
+
+        // ===================== BOSHLANG'ICH =====================
+        loadProfile();
+        updateCartUI();
+        renderProducts();
+        renderProfile();
+        updateBannerUI();
+        // products ni window ga biriktirish
+        window.products = products;
+        // Backend mavjud bo'lsa admin mahsulotlarni yuklab olish
+        if (BACKEND_URL) {
+            fetch(BACKEND_URL + '/api/products').then(r => r.json()).then(prods => {
+                if (prods && prods.length) {
+                    adminData.products = prods;
+                    localStorage.setItem('uz_products', JSON.stringify(adminData.products));
+                    renderProducts();
+                }
+            }).catch(() => {});
+        }
+
+        // ===================== LOGO =====================
+        function adminUploadLogo(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                localStorage.setItem('uz_site_logo', e.target.result);
+                applySiteLogo(e.target.result);
+                const prev = document.getElementById('logoSlotPreview');
+                if (prev) { prev.src = e.target.result; prev.style.display = 'block'; }
+                const plus = document.getElementById('logoSlotPlus');
+                if (plus) plus.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function applySiteLogo(src) {
+            const img = document.getElementById('siteLogoImg');
+            const def = document.getElementById('siteLogoDefault');
+            if (src) {
+                img.src = src;
+                img.style.display = 'block';
+                def.style.display = 'none';
+            } else {
+                img.style.display = 'none';
+                def.style.display = 'block';
+            }
+        }
+
+        // Saqlangan logoni yuklash
+        const savedLogo = localStorage.getItem('uz_site_logo');
+        if (savedLogo) {
+            applySiteLogo(savedLogo);
+            const prev = document.getElementById('logoSlotPreview');
+            if (prev) { prev.src = savedLogo; prev.style.display = 'block'; }
+            const plus = document.getElementById('logoSlotPlus');
+            if (plus) plus.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
